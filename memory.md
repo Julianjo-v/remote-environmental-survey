@@ -1,6 +1,6 @@
 # Project Memory
 
-Last updated: 2026-11-20
+Last updated: 2026-12-08
 
 ## Project
 
@@ -129,6 +129,13 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-08 — The user reported walking with the RPLIDAR C1 while a ROS 2
+  mapping pipeline ran on the WSL laptop. An RViz screenshot shows a
+  house-like occupancy map with `Map` enabled, fixed frame `map`, and global
+  status OK. A prior fast-walking run reportedly produced overlapping shapes;
+  the user plans to repeat more slowly. This is physical live-mapping subsystem
+  evidence, but there are no tape-measured wall points or five-run results.
+  `REQ-RS-05` remains open.
 - Official documentation supports the watch's suitability as a compact wireless display and user interface.
 - Project-specific basic Version 1 watch firmware is recorded at
   `src/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` and

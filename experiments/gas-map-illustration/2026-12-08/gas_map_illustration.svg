@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="845" viewBox="0 0 760 845" role="img" aria-label="Illustrative 8 by 8 meter room map with three sample points and half meter circles">
+  <rect width="760" height="845" fill="#f7f9fc"/>
+  <text x="380" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="bold" fill="#17212f">8 × 8 m room — illustrative map</text>
+  <text x="380" y="66" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#44546a">Three readings; each circle is a chosen 0.5 m display radius</text>
+  <rect x="60" y="90" width="640" height="640" fill="#ffffff" stroke="#263749" stroke-width="5"/>
+  <g stroke="#dce4ec" stroke-width="1">
+    <path d="M140 90v640 M220 90v640 M300 90v640 M380 90v640 M460 90v640 M540 90v640 M620 90v640"/>
+    <path d="M60 170h640 M60 250h640 M60 330h640 M60 410h640 M60 490h640 M60 570h640 M60 650h640"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="13" fill="#3d5065">
+    <text x="60" y="748" text-anchor="middle">0</text><text x="140" y="748" text-anchor="middle">1</text><text x="220" y="748" text-anchor="middle">2</text><text x="300" y="748" text-anchor="middle">3</text><text x="380" y="748" text-anchor="middle">4</text><text x="460" y="748" text-anchor="middle">5</text><text x="540" y="748" text-anchor="middle">6</text><text x="620" y="748" text-anchor="middle">7</text><text x="700" y="748" text-anchor="middle">8 m</text>
+    <text x="42" y="734" text-anchor="end">0</text><text x="42" y="654" text-anchor="end">1</text><text x="42" y="574" text-anchor="end">2</text><text x="42" y="494" text-anchor="end">3</text><text x="42" y="414" text-anchor="end">4</text><text x="42" y="334" text-anchor="end">5</text><text x="42" y="254" text-anchor="end">6</text><text x="42" y="174" text-anchor="end">7</text><text x="42" y="94" text-anchor="end">8 m</text>
+  </g>
+  <g fill="#f97316" fill-opacity="0.18" stroke="#ea580c" stroke-width="2">
+    <circle cx="220" cy="570" r="40"/><circle cx="380" cy="410" r="40"/><circle cx="540" cy="250" r="40"/>
+  </g>
+  <g fill="#c2410c" font-family="Arial,sans-serif" font-size="16" font-weight="bold" text-anchor="middle">
+    <circle cx="220" cy="570" r="6"/><circle cx="380" cy="410" r="6"/><circle cx="540" cy="250" r="6"/>
+    <text x="220" y="558">P1</text><text x="380" y="398">P2</text><text x="540" y="238">P3</text>
+  </g>
+  <text x="380" y="788" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#17212f">Each orange circle = 1 m across (0.5 m radius)</text>
+  <text x="380" y="816" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#6b4450">Illustration only — not a measured gas plume or a proven sensor range</text>
+</svg>

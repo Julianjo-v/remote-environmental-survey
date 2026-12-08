@@ -1,0 +1,211 @@
+RPLIDAR C1: GROWING 2D MAP ON WINDOWS LAPTOP
+WSL 2 + Ubuntu 24.04 + ROS 2 Jazzy
+Updated: 2026-12-08
+
+GOAL
+The C1 publishes /scan. RF2O estimates handheld movement from successive scans.
+SLAM Toolbox joins the scans into a growing /map. RViz shows the map. Map Saver
+writes a .pgm image and .yaml scale/origin file.
+
+CURRENT CHECKPOINT
+ROS 2 Jazzy answers ros2 --help. On 2026-12-08, a user screenshot showed the
+C1 view launch running in WSL with RViz LaserScan Status: Ok on /scan and live
+points. A later user-supplied RViz screenshot shows a house-like Map display,
+fixed frame map, and Global Status: Ok after the user reported walking with
+the C1. This supports a growing-map prototype demonstration. The exact RF2O
+odometry values, native PGM/YAML save, and +/-10 cm wall accuracy are unverified.
+
+IMPORTANT
+- Run Windows commands only in PowerShell. Run Linux commands only in Ubuntu.
+- Keep each numbered Ubuntu terminal open while mapping. Use a new Ubuntu
+  terminal for the next numbered step.
+- If RoboStudio is open, close it. Windows cannot use the C1 while USB is
+  attached to WSL.
+- The C1 Windows COM9 name becomes /dev/ttyUSB0 inside Ubuntu. Check the name
+  each time; change commands below if it becomes /dev/ttyUSB1.
+- Do not publish a fixed odom -> base_link transform. RF2O must publish a
+  changing one, or the map cannot grow correctly.
+
+============================================================
+PART A - ONE-TIME INSTALLATION (skip packages already installed)
+============================================================
+
+In Ubuntu:
+
+  source /opt/ros/jazzy/setup.bash
+  sudo apt update
+  sudo apt install -y ros-jazzy-slam-toolbox ros-jazzy-nav2-map-server ros-jazzy-tf2-ros
+  mkdir -p ~/ros2_ws/src
+  cd ~/ros2_ws/src
+
+If sllidar_ros2 is NOT already in ~/ros2_ws/src, run:
+
+  git clone https://github.com/Slamtec/sllidar_ros2.git
+
+Then run:
+
+  git clone -b ros2 https://github.com/MAPIRlab/rf2o_laser_odometry.git
+  cd ~/ros2_ws
+
+Install the source packages' dependencies. If rosdep reports that it was
+already initialized, that is fine; continue with rosdep update.
+
+  if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then sudo rosdep init; fi
+  rosdep update
+  rosdep install --from-paths src --ignore-src --rosdistro jazzy -r -y
+  colcon build --symlink-install
+  source ~/ros2_ws/install/setup.bash
+
+Check that all three packages exist:
+
+  ros2 pkg prefix sllidar_ros2
+  ros2 pkg prefix rf2o_laser_odometry
+  ros2 pkg prefix slam_toolbox
+
+Make a local SLAM configuration. The packaged default uses base_footprint,
+but RF2O publishes odom -> base_link, so this copy must use base_link:
+
+  cp "$(ros2 pkg prefix slam_toolbox)/share/slam_toolbox/config/mapper_params_online_async.yaml" "$HOME/mapper_params_handheld.yaml"
+  sed -i 's/base_frame: base_footprint/base_frame: base_link/' "$HOME/mapper_params_handheld.yaml"
+  grep -E '^(    )?(odom_frame|map_frame|base_frame|scan_topic):' "$HOME/mapper_params_handheld.yaml"
+
+The check should show odom, map, base_link, and /scan. If any installation or
+build command fails, stop there and save the final error lines.
+
+============================================================
+PART B - START A NEW MAPPING SESSION
+============================================================
+
+1. Plug the C1 into the laptop and OPEN an Ubuntu terminal first.
+
+2. In Windows PowerShell (not Ubuntu):
+
+  usbipd list
+  usbipd attach --wsl --busid 1-1
+
+Use the current BUSID from usbipd list if it changed. The earlier bind should
+remain; if attach says the device is not shared, run this ONCE in Administrator
+PowerShell, then attach again:
+
+  usbipd bind --busid 1-1
+
+3. Ubuntu terminal 1 - C1 scan driver. Leave it running. If you already have
+   view_sllidar_c1_launch.py running with RViz and /scan, use that existing
+   window; DO NOT launch a second C1 driver on the same serial port:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ls -l /dev/ttyUSB0
+  ros2 launch sllidar_ros2 sllidar_c1_launch.py serial_port:=/dev/ttyUSB0
+
+4. Ubuntu terminal 2 - check that scans arrive, then stop the CHECK with
+   Ctrl+C. Leave the C1 driver in terminal 1 running:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ros2 topic hz /scan
+
+Wait for a reported rate near the C1's actual scan rate. If no rate appears,
+do not continue to mapping; inspect terminal 1 and the USB/serial connection.
+
+5. Ubuntu terminal 2 - connect the moving base_link frame to the C1 laser
+   frame. This identity transform treats the C1 as the reference point. Leave
+   it running:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z 0 --roll 0 --pitch 0 --yaw 0 --frame-id base_link --child-frame-id laser
+
+6. Ubuntu terminal 3 - RF2O estimates changing odom -> base_link from scans.
+   Leave it running:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ros2 launch rf2o_laser_odometry rf2o_laser_odometry.launch.py
+
+7. Ubuntu terminal 4 - SLAM Toolbox builds /map. Leave it running:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ros2 launch slam_toolbox online_async_launch.py use_sim_time:=false slam_params_file:=$HOME/mapper_params_handheld.yaml
+
+8. Ubuntu terminal 5 - show the growing map. If you used the view_sllidar_c1
+   launch in step 3, RViz is already open, so use that existing RViz window
+   and SKIP the rviz2 command below:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  rviz2
+
+In RViz, set Global Options > Fixed Frame to map. Click Add > By topic, then
+add /map (Map) and /scan (LaserScan). The map may take several seconds to
+appear. Keep the C1 level, at roughly constant height, walk slowly, and return
+near the starting position for a loop closure.
+
+9. Ubuntu terminal 6 - verify movement and map updates:
+
+  source /opt/ros/jazzy/setup.bash
+  source ~/ros2_ws/install/setup.bash
+  ros2 topic hz /odom_rf2o
+
+Press Ctrl+C after seeing a rate. Then run:
+
+  ros2 topic hz /map
+
+Press Ctrl+C after seeing updates. To inspect pose values, run this before
+and after moving the C1 a short distance and compare position x/y:
+
+  ros2 topic echo /odom_rf2o --once
+
+If /scan is active but /odom_rf2o does not update, fix RF2O before expecting
+a growing map. Its terminal may occasionally say "Waiting for laser_scans"
+because its processing loop is faster than the C1 scan rate; judge by actual
+odom messages and changing position. If /odom_rf2o updates but /map does not,
+check the SLAM terminal and that the frame chain is map -> odom -> base_link
+-> laser.
+
+============================================================
+PART C - SAVE THE MAP
+============================================================
+
+While the C1, RF2O, and SLAM are still running, in Ubuntu terminal 6:
+
+  ros2 run nav2_map_server map_saver_cli -f "$HOME/room_map_$(date +%Y%m%d_%H%M%S)" --fmt pgm
+  ls -lt "$HOME"/room_map_*.pgm "$HOME"/room_map_*.yaml
+
+Each save gets a timestamp so it does not overwrite an earlier map. The PGM
+is the map image. The YAML contains its resolution and origin. In Windows
+File Explorer, enter \\wsl$\Ubuntu-24.04\home\nukkilw to find them.
+
+============================================================
+PART D - STOP / DISCONNECT
+============================================================
+
+Press Ctrl+C in each running Ubuntu terminal (RViz can be closed normally).
+Then, in Windows PowerShell:
+
+  usbipd detach --busid 1-1
+
+============================================================
+TROUBLESHOOTING AND LIMITS
+============================================================
+
+- If Ubuntu says permission denied on /dev/ttyUSB0, check "id -nG" includes
+  dialout. Open a new Ubuntu login session if that group was added recently.
+- If RViz does not open, WSL graphics/WSLg may need attention. Scan, odometry,
+  and map topics can still be checked from the Ubuntu command line.
+- The upstream ROS 2 RF2O branch has reported Jazzy issues. A successful
+  build and real, changing /odom_rf2o must be observed on this laptop.
+- Hand motion, tilt, featureless walls, or dropped USB scans can distort a map.
+  A saved image alone is not proof of +/-10 cm mapping accuracy. Compare wall
+  points against tape measurements for REQ-RS-05.
+- This file covers the mapping stage only. Gas readings and P1/P2/P3 overlays
+  will be added after the map and pose pipeline works.
+
+REFERENCES
+https://learn.microsoft.com/en-us/windows/wsl/connect-usb
+https://github.com/Slamtec/sllidar_ros2/blob/main/launch/sllidar_c1_launch.py
+https://github.com/MAPIRlab/rf2o_laser_odometry/blob/ros2/launch/rf2o_laser_odometry.launch.py
+https://github.com/SteveMacenski/slam_toolbox/blob/ros2/config/mapper_params_online_async.yaml
+https://github.com/SteveMacenski/slam_toolbox/blob/ros2/launch/online_async_launch.py
+https://docs.nav2.org/jazzy/tutorials/general_tutorials/navigation2_with_slam/navigation2_with_slam/
