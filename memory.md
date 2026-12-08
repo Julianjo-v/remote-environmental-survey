@@ -90,6 +90,9 @@ The following should not be assumed without a new decision and supporting tests:
   work, not the final integrated system. Preserve `REQ-RS-01` through
   `REQ-RS-08`, the exact Waveshare watch as the map output, and the final custom
   PCB requirement when evaluating or extending these prototypes.
+- 2026-12-08 — The proof-of-concept watch and rover code packages were moved
+  from `src/` to `evidence/source-code/`, preserving their child layout.
+  This is an organization change, not new acceptance-test evidence.
 - Remotely operated mobile unit surveys one unfamiliar enclosed room.
 - Phone is intended for drive commands and live video.
 - Rover is intended to perform motion, environmental sensing, mapping, and survey-record generation.
@@ -138,11 +141,11 @@ The following should not be assumed without a new decision and supporting tests:
   `REQ-RS-05` remains open.
 - Official documentation supports the watch's suitability as a compact wireless display and user interface.
 - Project-specific basic Version 1 watch firmware is recorded at
-  `src/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` and
-  `src/watch/version-1-basic-wifi/pin_config.h`, and measured Wi-Fi scan/display
+  `evidence/source-code/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` and
+  `evidence/source-code/watch/version-1-basic-wifi/pin_config.h`, and measured Wi-Fi scan/display
   evidence is incorporated into the Stage 1 report.
 - Version 2 SquareLine/LVGL source, documentation, and runtime photos are in
-  `src/watch/version-2-squareline-wifi/` and `photos/images/v2*`. The exact
+  `evidence/source-code/watch/version-2-squareline-wifi/` and `photos/images/v2*`. The exact
   tested source, packaged source, and reference-source hashes match, and a
   physical flash/run is evidenced.
 - A fresh isolated build of the documented Version 2 Arduino CLI package passed:

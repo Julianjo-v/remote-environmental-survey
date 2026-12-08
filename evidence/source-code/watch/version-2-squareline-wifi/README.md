@@ -11,8 +11,8 @@ The user reports that this interface was flashed to and run on the physical
 watch. The supplied photos show the interface searching and then displaying
 five Wi-Fi scan results:
 
-- [Version 2 searching on the physical watch](../../../photos/images/v2-squareline-wifi-searching.png)
-- [Version 2 results on the physical watch](../../../photos/images/v2-squareline-wifi-scan-results.png)
+- [Version 2 searching on the physical watch](../../../../photos/images/v2-squareline-wifi-searching.png)
+- [Version 2 results on the physical watch](../../../../photos/images/v2-squareline-wifi-scan-results.png)
 
 This is physical subsystem evidence for the watch display, touch-controlled
 scan, and result-list interface. It does not yet prove the final rover link,

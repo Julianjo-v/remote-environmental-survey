@@ -100,7 +100,7 @@ The equivalent local command is:
   --fqbn 'esp32:esp32:esp32s3:UploadSpeed=921600,USBMode=hwcdc,CDCOnBoot=cdc,MSCOnBoot=default,DFUOnBoot=default,UploadMode=default,CPUFreq=240,FlashMode=qio,FlashSize=32M,PartitionScheme=default,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default,ZigbeeMode=default' `
   --libraries 'C:\Users\Admin\Documents\Arduino\libraries' `
   --build-path 'C:\Users\Admin\AppData\Local\Temp\codex-v2-watch-build-20261031' `
-  'C:\Users\Admin\Documents\SCHOOL\remote-environmental-survey\src\watch\version-2-squareline-wifi'
+  'C:\Users\Admin\Documents\SCHOOL\remote-environmental-survey\evidence\source-code\watch\version-2-squareline-wifi'
 ```
 
 This command depends on the locally installed toolchain and paths. A future

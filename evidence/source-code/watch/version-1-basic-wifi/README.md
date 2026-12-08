@@ -43,9 +43,9 @@ touch-controlled interface is preserved separately in
 Version 1 was physically run on the required watch. The preserved photos show
 the scanning screen and nearby network results on the AMOLED display:
 
-- [Version 1 scanning photo](../../../photos/images/v1-wifi-scanning-screen.png)
-- [Version 1 results photo](../../../photos/images/v1-wifi-scan-results.png)
-- [Photo notes and evidence limits](../../../photos/README.md)
+- [Version 1 scanning photo](../../../../photos/images/v1-wifi-scanning-screen.png)
+- [Version 1 results photo](../../../../photos/images/v1-wifi-scan-results.png)
+- [Photo notes and evidence limits](../../../../photos/README.md)
 
 This test supports basic Wi-Fi scanning and display feasibility only. It does
 not prove rover communication, map or survey-summary transfer, anomaly display,

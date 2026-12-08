@@ -6,7 +6,7 @@ on the Waveshare ESP32-S3-Touch-AMOLED-2.06.
 ## Version 1: basic Arduino_GFX scanner
 
 The basic source in
-`src/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` scans nearby 2.4 GHz
+`evidence/source-code/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` scans nearby 2.4 GHz
 networks and displays SSID, RSSI, and channel information in paged results.
 
 ### What Version 1 does
@@ -25,7 +25,7 @@ networks and displays SSID, RSSI, and channel information in paged results.
 ## Version 2: SquareLine/LVGL touch interface
 
 Version 2 is packaged in
-`src/watch/version-2-squareline-wifi/`. The user reports that it was flashed to
+`evidence/source-code/watch/version-2-squareline-wifi/`. The user reports that it was flashed to
 and run on the physical watch. The photos below show the enabled touch switch,
 the asynchronous searching state, and five results displayed as a scrollable
 LVGL button list.
@@ -66,22 +66,23 @@ The ESP32-S3 radio in this watch supports 2.4 GHz Wi-Fi only. It cannot detect o
 - `WiFi.h` comes with the Espressif ESP32 Arduino board package and performs the network scan.
 - `Arduino_GFX_Library.h` is the Waveshare-provided Arduino_GFX library used to drive the CO5300 AMOLED display.
 - `HWCDC.h` comes with the ESP32 Arduino board package and provides USB serial output.
-- `src/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` contains the Version 1 scan test.
-- `src/watch/version-1-basic-wifi/pin_config.h` is a local board header containing the display pin numbers, screen size, and other board pin definitions. It is not an Arduino Library Manager package.
-- `src/watch/version-2-squareline-wifi/` contains the Version 2 sketch,
+- `evidence/source-code/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` contains the Version 1 scan test.
+- `evidence/source-code/watch/version-1-basic-wifi/pin_config.h` is a local board header containing the display pin numbers, screen size, and other board pin definitions. It is not an Arduino Library Manager package.
+- `evidence/source-code/watch/version-2-squareline-wifi/` contains the Version 2 sketch,
   SquareLine/LVGL sources, local configuration, and full dependency inventory.
 
 ## File structure
 
 ```text
 remote-environmental-survey/
-|-- src/
-|   `-- watch/
-|       |-- version-1-basic-wifi/
-|       |   |-- README.md
-|       |   |-- watch_wifi_scan_test.cpp
-|       |   `-- pin_config.h
-|       `-- version-2-squareline-wifi/
+|-- evidence/
+|   `-- source-code/
+|       `-- watch/
+|           |-- version-1-basic-wifi/
+|           |   |-- README.md
+|           |   |-- watch_wifi_scan_test.cpp
+|           |   `-- pin_config.h
+|           `-- version-2-squareline-wifi/
 `-- photos/
     |-- README.md
     `-- images/
@@ -95,10 +96,10 @@ remote-environmental-survey/
 
 1. Install the Espressif ESP32 board package in Arduino IDE.
 2. Install the Waveshare version of Arduino_GFX supplied with the official ESP32-S3-Touch-AMOLED-2.06 examples.
-3. Create an Arduino sketch and copy the contents of `src/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` into the sketch's `.ino` file.
-4. Copy `src/watch/version-1-basic-wifi/pin_config.h` into the same sketch folder.
+3. Create an Arduino sketch and copy the contents of `evidence/source-code/watch/version-1-basic-wifi/watch_wifi_scan_test.cpp` into the sketch's `.ino` file.
+4. Copy `evidence/source-code/watch/version-1-basic-wifi/pin_config.h` into the same sketch folder.
 5. Select `ESP32S3 Dev Module`, the watch's COM port, OPI PSRAM, and the correct flash settings for the board.
 6. Upload the sketch. Open Serial Monitor at 115200 baud to see the full scan results.
 
-See `src/watch/README.md` for the boundary between Version 1, Version 2, and the
+See `evidence/source-code/watch/README.md` for the boundary between Version 1, Version 2, and the
 still-unfinished final watch functions.

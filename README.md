@@ -23,7 +23,7 @@ the final custom-PCB requirement.
   containing SSID, RSSI, and channel information. The two physical-watch photos
   are measured subsystem evidence.
 - The Version 2 source package is preserved in
-  [`src/watch/version-2-squareline-wifi/`](src/watch/version-2-squareline-wifi/),
+  [`evidence/source-code/watch/version-2-squareline-wifi/`](evidence/source-code/watch/version-2-squareline-wifi/),
   and the V1/V2 test photos are stored under [`photos/images/`](photos/images/).
 - A fresh isolated Arduino CLI build of the packaged V2 sketch succeeded using
   the documented board target and dependencies. The tested original sketch,
@@ -32,7 +32,7 @@ the final custom-PCB requirement.
   bytes (34%) of global memory, leaving 214,688 bytes. Its 1,223,712-byte binary
   has SHA-256 `0BB18CE51CBFF62930D69B09DE29FA36F207B979F052ED6290AAF53D2D5C6CB5`.
 - Version 1 remains preserved as the earlier basic scan/display test under
-  [`src/watch/version-1-basic-wifi/`](src/watch/version-1-basic-wifi/).
+  [`evidence/source-code/watch/version-1-basic-wifi/`](evidence/source-code/watch/version-1-basic-wifi/).
 - The current Stage 1 Concept and Feasibility Report was compiled and verified
   as a four-page PDF in one-column IEEEtran format:
   [report source and PDF](paper/feasibility-report/).
@@ -55,9 +55,9 @@ the required watch, and the final custom PCB.
 
 ## Watch Version 1 and Version 2 tests
 
-- [Watch source and evidence limits](src/watch/README.md)
-- [Version 1 basic Wi-Fi source package](src/watch/version-1-basic-wifi/)
-- [Version 2 SquareLine/LVGL source package](src/watch/version-2-squareline-wifi/)
+- [Watch source and evidence limits](evidence/source-code/watch/README.md)
+- [Version 1 basic Wi-Fi source package](evidence/source-code/watch/version-1-basic-wifi/)
+- [Version 2 SquareLine/LVGL source package](evidence/source-code/watch/version-2-squareline-wifi/)
 - [Research photos and test notes](photos/README.md)
 - [V2 searching-state photo](photos/images/v2-squareline-wifi-searching.png)
 - [V2 scan-results photo](photos/images/v2-squareline-wifi-scan-results.png)
@@ -86,11 +86,12 @@ clean one-command build of the full integrated system.
 - [`paper/feasibility-report/`](paper/feasibility-report/) — IEEEtran LaTeX source, verified four-page PDF, and report notes.
 - [`photos/`](photos/) — Version 1 and Version 2 watch research photos and explanation.
 - [`research/`](research/) — sources, research notes, and requirement tracking.
-- [`src/`](src/) — project source-code organization.
-- [`src/watch/`](src/watch/) — index for the preserved watch prototypes.
-- [`src/watch/version-1-basic-wifi/`](src/watch/version-1-basic-wifi/) — preserved historical basic Wi-Fi scan/display source.
-- [`src/watch/version-2-squareline-wifi/`](src/watch/version-2-squareline-wifi/) — preserved SquareLine/LVGL Wi-Fi scan interface source package.
-- [`src/rover/`](src/rover/) — placeholder for future rover code; no rover implementation is present yet.
+- [`evidence/`](evidence/) — subsystem evidence and prototype source code.
+- [`evidence/source-code/`](evidence/source-code/) — preserved proof-of-concept packages.
+- [`evidence/source-code/watch/`](evidence/source-code/watch/) — index for the preserved watch prototypes.
+- [`evidence/source-code/watch/version-1-basic-wifi/`](evidence/source-code/watch/version-1-basic-wifi/) — preserved historical basic Wi-Fi scan/display source.
+- [`evidence/source-code/watch/version-2-squareline-wifi/`](evidence/source-code/watch/version-2-squareline-wifi/) — preserved SquareLine/LVGL Wi-Fi scan interface source package.
+- [`evidence/source-code/rover/`](evidence/source-code/rover/) — preserved ESP32 rover prototype.
 
 ## Safety and evidence limits
 
