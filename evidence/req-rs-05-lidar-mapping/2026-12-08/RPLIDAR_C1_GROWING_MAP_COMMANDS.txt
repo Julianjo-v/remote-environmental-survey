@@ -8,10 +8,10 @@ SLAM Toolbox joins the scans into a growing /map. RViz shows the map. Map Saver
 writes a .pgm image and .yaml scale/origin file.
 
 CURRENT CHECKPOINT
-ROS 2 Jazzy answers ros2 --help. On 2026-12-08, a user screenshot showed the
+ROS 2 Jazzy answers ros2 --help. On 2026-12-08, my screenshot showed the
 C1 view launch running in WSL with RViz LaserScan Status: Ok on /scan and live
-points. A later user-supplied RViz screenshot shows a house-like Map display,
-fixed frame map, and Global Status: Ok after the user reported walking with
+points. A later RViz screenshot I supplied shows a house-like Map display,
+fixed frame map, and Global Status: Ok after I walked with
 the C1. This supports a growing-map prototype demonstration. The exact RF2O
 odometry values, native PGM/YAML save, and +/-10 cm wall accuracy are unverified.
 

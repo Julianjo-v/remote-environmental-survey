@@ -24,7 +24,7 @@ tests without silently redefining their evidence.
   configuration.
 - The interface uses touch input, a Wi-Fi enable switch, asynchronous scanning,
   and a scrollable, clickable list of up to 24 results.
-- The user reports that Version 2 was flashed to and run on the physical watch;
+- I flashed Version 2 to the physical watch and ran it;
   the searching and result screens are supported by the supplied photos.
 - A non-broadcast SSID may correctly appear as `<hidden>`. Passive scanning
   cannot recover a name that the access point does not advertise.
@@ -40,7 +40,7 @@ tests without silently redefining their evidence.
 ## Version 3: standalone phone photo upload
 
 - [`version-3-phone-photo-upload-test/`](version-3-phone-photo-upload-test/README.md) contains a watch-hosted Wi-Fi photo-transfer test and a sample photo.
-- The user reported that the original local sketch displayed a phone-uploaded photo on the physical watch on 2026-11-13. The repository copy replaces the fixed demonstration AP password with a placeholder and compiled successfully; it has not itself been reflashed and retested.
+- On 2026-11-13, I uploaded a photo from my phone and displayed it on the physical watch with the original local sketch. The repository copy replaces the fixed demonstration AP password with a placeholder and compiled successfully; it has not itself been reflashed and retested.
 - This is image-transfer subsystem evidence. It does not demonstrate a completed rover survey summary or five-second delivery.
 
 These versions are watch-subsystem evidence only. The final rover connection,

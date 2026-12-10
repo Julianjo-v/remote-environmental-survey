@@ -29,8 +29,8 @@ convert it. Do not send the original file directly to `/upload`.
 
 ## Test boundary
 
-The user reported on **2026-11-13** that the original local version of this
-standalone sketch worked on the physical watch: a phone joined the watch's
+On **2026-11-13**, I tested the original local version of this
+standalone sketch on the physical watch: my phone joined the watch's
 Wi-Fi, uploaded a photo, and the watch displayed it. The repository copy has
 only its fixed demonstration AP password replaced by a placeholder. The
 original tested local source was not changed. After setting a private password,

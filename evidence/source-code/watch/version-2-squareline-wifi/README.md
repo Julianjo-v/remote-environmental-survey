@@ -7,8 +7,8 @@ scanner in the parent directory.
 
 ## Evidence status
 
-The user reports that this interface was flashed to and run on the physical
-watch. The supplied photos show the interface searching and then displaying
+I flashed this interface to the physical watch and ran it. The supplied photos
+show the interface searching and then displaying
 five Wi-Fi scan results:
 
 - [Version 2 searching on the physical watch](../../../../photos/images/v2-squareline-wifi-searching.png)
@@ -55,7 +55,7 @@ workflow.
 
 - `version-2-squareline-wifi.ino` is the compiled Arduino sketch and is
   byte-for-byte identical to the physically tested working source.
-- `reference/watch_squareline_wifi_v2.cpp` is the user-requested clearly named
+- `reference/watch_squareline_wifi_v2.cpp` is the clearly named
   C++ reference copy of the same source. The `reference/` directory is not
   compiled by Arduino, so this named copy cannot create duplicate `setup()` and
   `loop()` definitions.

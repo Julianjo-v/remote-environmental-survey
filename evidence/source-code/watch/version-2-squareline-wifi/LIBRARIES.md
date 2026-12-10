@@ -51,7 +51,7 @@ prototype.
 The board configuration comes from Waveshare's Apache-2.0-licensed
 ESP32-S3-Touch-AMOLED-2.06 example repository. `lv_conf.h` is an LVGL
 configuration file from the installed MIT-licensed LVGL package. The `ui*`
-files are the user's project-local generated/adapted SquareLine output.
+files are the project-local SquareLine output generated and adapted for this prototype.
 
 ## Exact board options recorded by the successful build cache
 
