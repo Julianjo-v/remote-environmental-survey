@@ -11,11 +11,11 @@ shared logbook entry L-28. The actual test time was not specified.
 ## Test setup and procedure
 
 The user reports standing outside a room and controlling the rover from a
-phone over the ESP32 Wi-Fi link. The rover
+phone over the ESP32 Wi-Fi link with the drive speed set to maximum. The rover
 reportedly travelled at least 258 inches while responding to commands. In a
 separate range check, the user reported that control still worked at an
 operator-to-rover separation of 820 inches. The path markings, measuring
-instrument, exact route, room boundary, repeats, and speed setting were not
+instrument, exact route, room boundary, and repeats were not
 recorded here. The recording below is associated with the 258-inch run; it is
 not evidence of a maximum radio range.
 
@@ -30,21 +30,28 @@ and a speed slider from 0 to 255 with a default of 150. The sketch uses 20 kHz,
 driver pins are GPIO 26/27 (right) and GPIO 32/33 (left). This revision also
 inverts both motor polarities to correct the user's earlier report that
 Forward drove backward. The exact flashed firmware and actual settings during
-the recorded run were not supplied; these are *available-code settings*, not
-verified test settings.
+the recorded run were not supplied, except for the user's maximum-speed report.
+These are *available-code settings*, not verified settings for the recorded run;
+in particular, the user's report does not establish that the recorded sketch
+used a 255/255 PWM setting.
 
 The user subsequently supplied the original
 [outside-room rover test recording](rover-outside-room-258in.mov) for this
 test. The file is 14,414,262 bytes with SHA-256
 `864343FC85636899F92F4C41505B0103A5766A017E8D928C90344671EB417241`.
-It has not been visually reviewed here. Its filename and the user's account
-associate it with the reported 258-inch test, but they do not independently
-establish a measured path length, operator position, or exact flashed sketch.
+The user says they reviewed this recording and judged it a pass for
+`REQ-RS-01`. The repository maintainer has not independently reviewed the
+video. Its filename and the user's account associate it with the reported
+258-inch test, but do not independently establish the measured path length,
+operator position, or exact flashed sketch.
 
 ## REQ-RS-01 assessment
 
 `REQ-RS-01` requires a remotely commanded path of at least 2 m with the
 operator outside the room. The reported 6.5532 m travel and phone control from
-outside the room are consistent with that target. Formal acceptance remains
-**open**: confirm whether the video shows the operator position and a measured
-path of at least 2 m, then identify the flashed sketch and test conditions.
+outside the room exceed the distance target. **User-assessed pass:** the user
+reviewed the video and confirms the requirement was met. Independent evidence
+review remains open: verify that the video shows the operator outside the room
+and a measured path of at least 2 m, then identify the flashed sketch and test
+conditions. The 820-inch figure describes control separation in a different
+test; it is not the `REQ-RS-01` travel distance.
