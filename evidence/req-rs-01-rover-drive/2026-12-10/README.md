@@ -13,11 +13,18 @@ is included for reproducibility. It has a browser speed slider and a correction
 for the user's earlier report that Forward drove backward. The exact flashed
 firmware, motor-speed setting, measurement method, path markings, room
 boundary, repeat count, battery state, and wireless conditions for this drive
-were not supplied. No test video or measurement artifact was supplied for this
-entry. Do not assume the current source was the firmware used in the reported
-run.
+were not supplied. Do not assume the current source was the firmware used in
+the reported run.
+
+The user subsequently supplied the original
+[outside-room rover test recording](rover-outside-room-258in.mov) for this
+test. The file is 14,414,262 bytes with SHA-256
+`864343FC85636899F92F4C41505B0103A5766A017E8D928C90344671EB417241`.
+It has not been visually reviewed here. Its filename and the user's account
+associate it with the reported 258-inch test, but they do not independently
+establish a measured path length, operator position, or exact flashed sketch.
 
 This is user-reported physical-drive evidence. To close the complete
-`REQ-RS-01` acceptance check, retain a dated recording showing the operator
-outside the room and the rover covering a measured path of at least 2 m,
-alongside the flashed sketch version and test conditions.
+`REQ-RS-01` acceptance check, confirm whether the recording shows the operator
+outside the room and a measured path of at least 2 m, and record the flashed
+sketch version and test conditions.
