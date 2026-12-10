@@ -3,8 +3,8 @@
 This proof-of-concept drive-only sketch uses the motor wiring from
 `sketch_oct31b`. It has no ToF sensor, I2C, encoder, mapping, or camera code.
 The older mapping-and-ToF source remains in the adjacent Version 2 folder as
-historical evidence. The user's December 10 drive report does not identify
-the exact flashed sketch, so it does not verify this Version 3 revision.
+historical evidence. I did not record the exact sketch flashed for the
+December 10 drive, so that test does not verify this Version 3 revision.
 
 ## Wiring
 
@@ -27,14 +27,14 @@ the exact flashed sketch, so it does not verify this Version 3 revision.
 5. Open **http://192.168.4.1** in the phone browser. Set the speed slider from
    0 to 255 (default 150), hold an arrow to move, release to stop, or press STOP.
    The slider changes PWM duty cycle, not a measured ground speed. Both motor
-   output polarities were inverted in this revision after the user reported
-   that Forward previously moved the rover backward. Check all four directions
+   output polarities were inverted in this revision after I observed that
+   Forward previously moved the rover backward. Check all four directions
    with the wheels raised before a floor run.
 
 The sketch sends the selected 0–255 PWM value with each drive command. If the
 phone stops sending commands, the ESP32 stops the motors after 400 ms. The
 December 10 [drive test note and recording](../../../req-rs-01-rover-drive/2026-12-10/README.md)
-document the student's REQ-RS-01 pass at 258 inches from outside the room.
+document my REQ-RS-01 pass at 258 inches from outside the room.
 The exact flashed firmware remains unidentified, so this test does not verify
 that the Version 3 revision was used.
 

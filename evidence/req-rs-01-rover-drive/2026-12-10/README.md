@@ -26,8 +26,8 @@ is included for reproducibility. In that sketch, the ESP32 creates the
 and a speed slider from 0 to 255 with a default of 150. The sketch uses 20 kHz,
 8-bit motor PWM and stops the motors after 400 ms without a command. Its motor
 driver pins are GPIO 26/27 (right) and GPIO 32/33 (left). This revision also
-inverts both motor polarities to correct the user's earlier report that
-Forward drove backward. I used maximum speed in the recorded test, but I did
+inverts both motor polarities to correct my earlier observation that Forward
+drove backward. I used maximum speed in the recorded test, but I did
 not identify the exact flashed sketch or numerical PWM value. The settings
 above describe the available source code, not confirmed settings for my run.
 
@@ -36,6 +36,14 @@ I supplied the original
 test. The file is 14,414,262 bytes with SHA-256
 `864343FC85636899F92F4C41505B0103A5766A017E8D928C90344671EB417241`.
 I reviewed the recording of my 258-inch test.
+
+I also saved the separate [control-range recording](800inches%20range%20test.mov)
+as `800inches range test.mov`. The original file was `1000130514.mov`; this
+copy is 28,411,126 bytes with SHA-256
+`862CBEC873B22830177D8A84333222195DDEE2993FCFB298934D3D2AF9A8871B`.
+The filename identifies the range test, while my reported 820-inch figure is
+the operator-to-rover separation. The recording is included as evidence of
+that separate test; its contents are not described here.
 
 ## REQ-RS-01 assessment
 
