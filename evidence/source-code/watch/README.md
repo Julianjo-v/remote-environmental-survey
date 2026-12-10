@@ -1,6 +1,6 @@
 # Watch Source Code
 
-This directory contains three preserved watch prototypes for the required
+This directory contains four preserved watch prototypes for the required
 Waveshare ESP32-S3-Touch-AMOLED-2.06. Each version supplements the earlier
 tests without silently redefining their evidence.
 
@@ -42,6 +42,18 @@ tests without silently redefining their evidence.
 - [`version-3-phone-photo-upload-test/`](version-3-phone-photo-upload-test/README.md) contains a watch-hosted Wi-Fi photo-transfer test and a sample photo.
 - On 2026-11-13, I uploaded a photo from my phone and displayed it on the physical watch with the original local sketch. The repository copy replaces the fixed demonstration AP password with a placeholder and compiled successfully; it has not itself been reflashed and retested.
 - This is image-transfer subsystem evidence. It does not demonstrate a completed rover survey summary or five-second delivery.
+
+## Version 4: map image receiver and INFO placeholder
+
+- [`version-4-watch-map-receiver/`](version-4-watch-map-receiver/README.md)
+  contains the standalone watch sketch, pin header, and optional Python sender.
+  The MAP screen is intended for browser-uploaded images held in PSRAM; INFO is
+  a placeholder for later sensor and survey data.
+- I flashed an earlier layout on 2026-12-10 and saw `No map image yet` on the
+  MAP screen. A later photo confirmed INFO did switch; both tabs had clipped
+  headings and missing smaller text/password. The current layout revision has
+  not been compiled or flashed; phone connection and image upload with it are
+  still untested. See the version note for setup and current evidence limits.
 
 These versions are watch-subsystem evidence only. The final rover connection,
 survey-summary transfer, map display, anomaly display, five-second delivery,

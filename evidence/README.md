@@ -14,3 +14,7 @@ The former repository `src/` packages are organized under [prototype source code
 The earlier camera screenshot contains a person's face. Review it and the new recordings before sharing the repository or evidence package beyond the project team.
 
 The [BME680 model-input examples](../experiments/bme680-edge-impulse/2026-12-07/README.md) and [three-point gas-map illustration](../experiments/gas-map-illustration/2026-12-08/README.md) are design/testing materials. Their fabricated values and positions are labelled separately from physical evidence.
+
+The [project memory snapshot](project-status/MEMORY.md) records the shared
+project state as of 2026-12-10. The working shared memory remains in
+`SCHOOL/GAS ROBOT AGENTS/MEMORY.md`.

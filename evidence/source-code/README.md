@@ -2,7 +2,7 @@
 
 Source code is separated by target device:
 
-- [`watch/`](watch/README.md) contains three proof-of-concept packages for the required Waveshare ESP32-S3-Touch-AMOLED-2.06.
+- [`watch/`](watch/README.md) contains four proof-of-concept packages for the required Waveshare ESP32-S3-Touch-AMOLED-2.06.
 - [`rover/`](rover/README.md) contains the phone-controlled ESP32 rover prototype.
 
 These packages were moved here from the repository's former `src/` directory
