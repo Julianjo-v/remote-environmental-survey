@@ -33,10 +33,10 @@ the exact flashed sketch, so it does not verify this Version 3 revision.
 
 The sketch sends the selected 0–255 PWM value with each drive command. If the
 phone stops sending commands, the ESP32 stops the motors after 400 ms. The
-December 10 [user-reported range note](../../../req-rs-01-rover-drive/2026-12-10/README.md)
-records travel beyond 2 m from outside a room, but lacks the original path
-measurement, visual review of the added video, and flashed-firmware
-identification needed to close `REQ-RS-01`.
+December 10 [drive test note and recording](../../../req-rs-01-rover-drive/2026-12-10/README.md)
+document the student's REQ-RS-01 pass at 258 inches from outside the room.
+The exact flashed firmware remains unidentified, so this test does not verify
+that the Version 3 revision was used.
 
 The repository sketch compiled with Arduino CLI, `esp32:esp32:esp32`, and
 ESP32 Arduino core 3.3.6 on December 10: 947,763 bytes of program storage
