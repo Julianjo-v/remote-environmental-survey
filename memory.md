@@ -132,6 +132,13 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — Around noon: added a one-screen dashboard served by the Pi at
+  `http://10.42.0.1:8080/dash` (no scrolling; old page kept), Pi autostart
+  services for the camera and survey program (`04_autostart_current.sh`, installed
+  with `COPY_TO_PI.bat`), and survey sync in `start_mapping.sh` (map only during a
+  survey; Finish copies the map to the Pi). Desk-tested in demo mode only; reboot
+  and full-run results not reported yet. Pi and laptop source now in
+  `evidence/prototype-all-together/2026-12-11/`.
 - 2026-12-11 — First all-together prototype run (no mobile robot): Pi FPV
   camera + BME680/AI survey page, laptop C1 LiDAR map sending position, and the
   watch on `RoverAP`, shown on one laptop page (`ROVER_DASHBOARD.html`). Problem:

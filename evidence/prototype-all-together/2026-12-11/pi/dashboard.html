@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rover survey - one screen</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b1220;color:#e5edf5;font:15px system-ui,sans-serif;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto 1fr auto;height:100vh;gap:8px;padding:8px}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#16213a;border-radius:10px;padding:6px 10px}
+  .bar h1{font-size:16px;margin:0 8px 0 0}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 12px;color:#fff;background:#2563eb;cursor:pointer}
+  button.go{background:#16a34a} button.stop{background:#dc2626} button.watch{background:#7c3aed} button.base{background:#475569}
+  button:active{transform:scale(.97)}
+  .chip{padding:4px 9px;border-radius:999px;background:#1f2b47;font-size:13px;white-space:nowrap}
+  .chip.on{background:#166534} .chip.off{background:#374151} .chip.bad{background:#b91c1c}
+  #msg{margin-left:auto;font-size:13px;color:#93c5fd;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .main{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;min-height:0}
+  .panel{background:#16213a;border-radius:10px;padding:6px;display:flex;flex-direction:column;min-height:0}
+  .panel h2{font-size:13px;color:#94a3b8;margin:0 0 4px 4px;font-weight:600}
+  .panel .fill{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:7px;overflow:hidden}
+  .fill img{max-width:100%;max-height:100%;object-fit:contain}
+  #mapBox{background:#f1f5f9}
+  .tiles{display:grid;grid-template-columns:repeat(6,1fr) 2fr;gap:8px}
+  .tile{background:#16213a;border-radius:10px;padding:6px 10px}
+  .tile .k{font-size:12px;color:#94a3b8}
+  .tile .v{font-size:24px;font-weight:700;line-height:1.2}
+  .tile.alarm{background:#991b1b;animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  #events{font:12px ui-monospace,monospace;margin:2px 0 0;max-height:52px;overflow:auto;white-space:pre}
+  @media (max-width:800px){ /* phone: stack, allow scrolling */
+    html,body{overflow:auto}.app{height:auto}.main{grid-template-columns:1fr}.panel .fill{height:42vh}
+    .tiles{grid-template-columns:repeat(3,1fr)}#msg{max-width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <h1>Rover survey</h1>
+    <span id="cSurvey" class="chip off">Survey: --</span>
+    <span id="cPose" class="chip">Pose: --</span>
+    <span id="cPts" class="chip">Points: --</span>
+    <span id="cMap" class="chip">Map: --</span>
+    <span id="cAnom" class="chip off">No anomaly</span>
+    <button class="base" onclick="act('/api/baseline')">Set baseline</button>
+    <button class="go" onclick="act('/api/start')">Start survey</button>
+    <button onclick="act('/api/mark')">Save point</button>
+    <button class="stop" onclick="act('/api/stop')">Finish survey</button>
+    <button class="watch" onclick="act('/api/send-watch')">Send to watch</button>
+    <span id="msg"></span>
+  </div>
+  <div class="main">
+    <div class="panel"><h2>Live camera</h2><div class="fill"><img id="video" alt="camera"></div></div>
+    <div class="panel"><h2>Survey map</h2><div class="fill" id="mapBox"><img id="map" alt="No saved map yet"></div></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Temperature</div><div class="v" id="tT">--</div></div>
+    <div class="tile"><div class="k">Humidity</div><div class="v" id="tH">--</div></div>
+    <div class="tile"><div class="k">Gas resistance</div><div class="v" id="tG">--</div></div>
+    <div class="tile"><div class="k">Baseline</div><div class="v" id="tB">--</div></div>
+    <div class="tile" id="tileIdx"><div class="k">Relative gas index (flag 125)</div><div class="v" id="tI">--</div></div>
+    <div class="tile" id="tileEi"><div class="k" id="kEi">AI score</div><div class="v" id="tE">--</div></div>
+    <div class="tile"><div class="k">Latest events</div><pre id="events">none</pre></div>
+  </div>
+</div>
+<script>
+const CAM_PORT = CAMERA_PORT;
+document.getElementById('video').src = `http://${location.hostname}:${CAM_PORT}/stream.mjpg`;
+const $ = id => document.getElementById(id);
+function chip(id, text, cls){ const e=$(id); e.textContent=text; e.className='chip '+(cls||''); }
+async function act(path){
+  $('msg').textContent='...';
+  try{ const r=await fetch(path,{method:'POST'}); const d=await r.json();
+       $('msg').textContent=d.message||d.error||''; $('msg').style.color=r.ok?'#93c5fd':'#fca5a5';
+       refresh(); }
+  catch(e){ $('msg').textContent=e.message; }
+}
+let lastMap = 0;
+async function refresh(){
+  try{
+    const s = await (await fetch('/api/status',{cache:'no-store'})).json();
+    const a = s.reading;
+    chip('cSurvey', 'Survey: '+(s.survey_active?'RUNNING':'stopped'), s.survey_active?'on':'off');
+    chip('cPose', s.pose?`Pose: ${s.pose.x_m.toFixed(2)}, ${s.pose.y_m.toFixed(2)} m`:'Pose: unavailable', s.pose?'on':'bad');
+    chip('cPts', 'Points: '+s.located_points);
+    chip('cMap', 'Map: '+(s.map_available?'ready':'not saved'), s.map_available?'on':'off');
+    $('tT').textContent = a ? a.temperature_C+' °C' : '--';
+    $('tH').textContent = a ? a.humidity_pct+' %' : '--';
+    $('tG').textContent = a ? Math.round(a.gas_ohms).toLocaleString()+' Ω' : (s.sensor_error||'--');
+    $('tB').textContent = s.baseline_ohms ? Math.round(s.baseline_ohms).toLocaleString()+' Ω' : 'not set';
+    const idx = s.relative_gas_index, ei = s.ei_score, thr = s.ei_threshold;
+    $('tI').textContent = idx ?? '--';
+    $('tE').textContent = ei==null ? '--' : (+ei).toFixed(2);
+    $('kEi').textContent = 'AI score' + (thr!=null?` (flag ${thr})`:'');
+    const idxBad = idx!=null && idx>=125, eiBad = ei!=null && thr!=null && ei>=thr;
+    $('tileIdx').className = 'tile'+(idxBad?' alarm':'');
+    $('tileEi').className = 'tile'+(eiBad?' alarm':'');
+    chip('cAnom', (idxBad||eiBad)?'ANOMALY':'No anomaly', (idxBad||eiBad)?'bad':'off');
+    $('events').textContent = (s.events||[]).slice(-4).reverse().map(e =>
+      `${e.label} ${e.x_m===null?'UNLOCATED':`(${e.x_m.toFixed(1)},${e.y_m.toFixed(1)})`} G${e.relative_gas_index??'--'}`).join('\n') || 'none';
+    if (s.map_available && Date.now()-lastMap > 5000){ lastMap=Date.now(); $('map').src='/api/map.png?t='+lastMap; }
+  }catch(e){ $('msg').textContent='Pi not responding: '+e.message; }
+}
+setInterval(refresh, 2000); refresh();
+</script>
+</body>
+</html>

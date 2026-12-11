@@ -327,6 +327,27 @@ first. The prompt must start with `(gate2-venv)`.
   **Fix:** removed it; the survey page's own live camera works.
 - Full run steps: `SEM 5 PROJECT\prototype_all_together\README.md`.
 
+### One-screen dashboard, autostart and survey sync (around noon) 🔧 installed, results pending
+- **Why:** on the laptop page I had to scroll down to see the readings and map, I had to paste
+  3 commands on the Pi every time, and the map had to be saved with `s` and copied with `scp`.
+- **One-screen page:** new `dashboard.html` next to `gate2_pi.py`, served by the Pi at
+  **http://10.42.0.1:8080/dash** (old page still at `:8080`). Buttons + status on top, camera and
+  map side by side, sensor tiles at the bottom (index/AI tiles turn red at the flag). Tested on a
+  desk in demo mode only:
+
+  ![One-screen dashboard, demo mode](bringup_images/26_one_screen_dashboard_demo.png)
+
+- **Autostart:** `setup/04_autostart_current.sh` installs `rover-fpv` and `rover-gate2` services with
+  the same commands that worked by hand. Installed with `COPY_TO_PI.bat` (double-click on the
+  laptop). **Problem:** I first ran the `scp` copy inside the Pi's SSH window, so it could not find
+  `C:\...` files. **Fix:** the copy runs on the laptop; `COPY_TO_PI.bat` does it in one go.
+- **Survey sync (`start_mapping.sh`):** the LiDAR spins but SLAM only runs during a survey.
+  *Start survey* starts a fresh map, *Finish survey* saves it and copies it to the Pi
+  (`~/laptop_map/map.pgm/.yaml`). Needs the SSH key made once in Ubuntu (`ssh-keygen` +
+  `ssh-copy-id`). The script also waits up to 2 min for the Pi.
+- **Result:** not reported yet (reboot test and a full survey with `/dash` pending).
+- Full run steps: `prototype_all_together\README.md`.
+
 ---
 
 ## Still to do
@@ -337,7 +358,7 @@ first. The prompt must start with `(gate2-venv)`.
 - [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
 - [x] Stage 6 hotspot
 - [x] REQ-RS-02 delay test (≈0.10–0.19 s), passed
-- [ ] Stage 7 services, Stage 8 laptop dashboard
+- [ ] Stage 7 services, Stage 8 laptop dashboard (replaced by `04_autostart_current.sh` + `/dash`; confirm after reboot test)
 - [ ] Stage 9 combined load + video delay with mapping running
 - [x] Watch joins RoverAP (RX3 + PMF off) and Pi sends map: REQ-RS-06 + 09 passed
 - [x] Everything together (FPV + gas/AI + laptop LiDAR + watch), first run

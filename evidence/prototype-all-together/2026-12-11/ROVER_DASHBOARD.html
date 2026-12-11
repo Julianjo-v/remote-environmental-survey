@@ -30,7 +30,7 @@
 <main>
   <section>
     <h2>Live camera, gas sensor, AI anomaly, survey map, Send to watch (Pi, port 8080)</h2>
-    <iframe id="gas" src="http://10.42.0.1:8080"></iframe>
+    <iframe id="gas" src="http://10.42.0.1:8080/dash"></iframe>
   </section>
 </main>
 <script>
@@ -40,7 +40,7 @@ let gasWasDown = false;
 async function checkGas(){
   try { await fetch(PI + ":8080/api/status", {mode:"no-cors", cache:"no-store"});
         document.getElementById("dGas").className = "dot ok";
-        if (gasWasDown) { document.getElementById("gas").src = PI + ":8080"; gasWasDown = false; } }
+        if (gasWasDown) { document.getElementById("gas").src = PI + ":8080/dash"; gasWasDown = false; } }
   catch(e){ document.getElementById("dGas").className = "dot bad"; gasWasDown = true; }
 }
 checkGas(); setInterval(checkGas, 5000);
