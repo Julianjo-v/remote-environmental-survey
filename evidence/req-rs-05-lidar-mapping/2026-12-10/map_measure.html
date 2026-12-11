@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map measuring tool (REQ-RS-05)</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; display: flex; height: 100vh; background: #f4f4f4; color: #222; }
+  #side { width: 420px; padding: 12px 14px; overflow-y: auto; background: #fff; border-right: 1px solid #ccc; box-sizing: border-box; }
+  #main { flex: 1; position: relative; overflow: hidden; background: #888; }
+  canvas { display: block; cursor: crosshair; }
+  h1 { font-size: 17px; margin: 0 0 6px; }
+  h2 { font-size: 14px; margin: 14px 0 6px; }
+  label { display: block; margin: 6px 0 2px; font-size: 13px; }
+  input[type=number], input[type=text] { width: 90px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { border: 1px solid #ccc; padding: 3px 4px; text-align: center; }
+  td input { width: 62px; }
+  td input.name { width: 90px; }
+  .pass { background: #d8f5d8; }
+  .fail { background: #f8d4d4; }
+  .note { font-size: 12px; color: #555; line-height: 1.4; }
+  #summary { font-weight: bold; margin-top: 8px; font-size: 14px; }
+  button { margin: 3px 3px 3px 0; }
+  #hud { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,.65); color: #fff; padding: 4px 8px; font-size: 12px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>Map measuring tool (REQ-RS-05)</h1>
+  <div class="note">Requirement: wall positions within ±10 cm in at least 4 of 5 runs.
+    Here each measurement is a wall-to-wall (or wall-to-object) distance on the map, compared with a tape measurement of the same thing.</div>
+
+  <h2>1. Open the saved map</h2>
+  <label>Map picture (.pgm) <input type="file" id="pgm" accept=".pgm"></label>
+  <label>Map info (.yaml, sets the scale) <input type="file" id="yaml" accept=".yaml,.yml"></label>
+  <label>Resolution (metres per pixel) <input type="number" id="res" step="0.001" value="0.05"></label>
+  <div class="note" id="fileinfo">No map loaded.</div>
+
+  <h2>2. Measure</h2>
+  <div class="note">Left-click point A, then point B, on the inside edge of each wall (where the black meets the white).
+    Hold <b>Ctrl</b> while clicking B to keep the line straight across or straight up and down.
+    Mouse wheel = zoom, right-drag = move the map. Zoom in a lot before clicking.</div>
+  <button id="undo">Undo last</button>
+  <button id="clear">Clear all</button>
+
+  <h2>3. Compare with the tape</h2>
+  <label>Run number <input type="number" id="run" value="1" min="1" max="5"></label>
+  <label>Allowed error (cm) <input type="number" id="limit" value="10"></label>
+  <table>
+    <thead><tr><th>#</th><th>What</th><th>Map (cm)</th><th>Tape (cm)</th><th>Error (cm)</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="summary"></div>
+  <button id="csv">Save results (.csv)</button>
+  <button id="png">Save marked map (.png)</button>
+  <div class="note" style="margin-top:10px">
+    Tip: one map pixel is usually 5 cm, so the map can only be as exact as about ±1 pixel (±5 cm) per wall.
+    Click carefully and measure the tape at the same spots (same height as the LiDAR, about the middle of each wall).
+  </div>
+</div>
+<div id="main"><canvas id="cv"></canvas><div id="hud">Load a .pgm map to start.</div></div>
+
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const main = document.getElementById('main'), hud = document.getElementById('hud');
+let img = null, mapW = 0, mapH = 0, mapName = '';
+let scale = 4, offX = 0, offY = 0;           // screen = map_px * scale + off
+let meas = [];                               // {a:{x,y}, b:{x,y}, name, tape}
+let pending = null, mouse = null, drag = null;
+
+function resize() { cv.width = main.clientWidth; cv.height = main.clientHeight; draw(); }
+window.addEventListener('resize', resize);
+
+function parsePGM(buf) {
+  const b = new Uint8Array(buf); let i = 0; const tok = [];
+  const ws = c => c === 9 || c === 10 || c === 13 || c === 32;
+  while (tok.length < 4) {
+    while (ws(b[i])) i++;
+    if (b[i] === 35) { while (b[i] !== 10 && i < b.length) i++; continue; }  // comment
+    let s = ''; while (!ws(b[i]) && i < b.length) s += String.fromCharCode(b[i++]);
+    tok.push(s);
+  }
+  const [magic, w, h, maxv] = [tok[0], +tok[1], +tok[2], +tok[3]];
+  let px;
+  if (magic === 'P5') {
+    i++;
+    if (maxv < 256) px = b.subarray(i, i + w * h);
+    else { px = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) px[k] = ((b[i + 2*k] << 8) | b[i + 2*k + 1]) * 255 / maxv; }
+  } else if (magic === 'P2') {
+    const nums = new TextDecoder().decode(b.subarray(i)).replace(/#.*$/gm, '').trim().split(/\s+/).map(Number);
+    px = Uint8Array.from(nums.slice(0, w * h), v => v * 255 / maxv);
+  } else throw new Error('Not a PGM file (' + magic + ')');
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const id = c.getContext('2d').createImageData(w, h);
+  for (let k = 0; k < w * h; k++) { const v = px[k]; id.data[4*k] = id.data[4*k+1] = id.data[4*k+2] = v; id.data[4*k+3] = 255; }
+  c.getContext('2d').putImageData(id, 0, 0);
+  return { canvas: c, w, h };
+}
+
+document.getElementById('pgm').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const p = parsePGM(await f.arrayBuffer());
+    img = p.canvas; mapW = p.w; mapH = p.h; mapName = f.name; meas = []; pending = null;
+    scale = Math.min(cv.width / mapW, cv.height / mapH) * 0.95;
+    offX = (cv.width - mapW * scale) / 2; offY = (cv.height - mapH * scale) / 2;
+    info(); render();
+  } catch (err) { alert(err.message); }
+};
+document.getElementById('yaml').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const m = (await f.text()).match(/^\s*resolution\s*:\s*([0-9.eE+-]+)/m);
+  if (m) { document.getElementById('res').value = parseFloat(m[1]); info(); render(); }
+  else alert('No "resolution:" line found in that yaml. Type it in by hand.');
+};
+['res', 'limit'].forEach(id => document.getElementById(id).oninput = () => { info(); render(); });
+
+function res() { return parseFloat(document.getElementById('res').value) || 0.05; }
+function limit() { return parseFloat(document.getElementById('limit').value) || 10; }
+function info() {
+  document.getElementById('fileinfo').textContent = img
+    ? `${mapName}: ${mapW} × ${mapH} px = ${(mapW*res()).toFixed(2)} × ${(mapH*res()).toFixed(2)} m, 1 px = ${(res()*100).toFixed(1)} cm`
+    : 'No map loaded.';
+}
+function toMap(sx, sy) { return { x: (sx - offX) / scale, y: (sy - offY) / scale }; }
+function toScr(p) { return { x: p.x * scale + offX, y: p.y * scale + offY }; }
+function distCm(a, b) { return Math.hypot(b.x - a.x, b.y - a.y) * res() * 100; }
+function lockAxis(a, b) { return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? { x: b.x, y: a.y } : { x: a.x, y: b.y }; }
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  if (!img) return;
+  if (e.button === 2 || e.button === 1) { drag = { x: e.clientX, y: e.clientY, ox: offX, oy: offY }; return; }
+  if (e.button !== 0) return;
+  let p = toMap(e.offsetX, e.offsetY);
+  if (!pending) { pending = p; }
+  else {
+    if (e.ctrlKey) p = lockAxis(pending, p);
+    meas.push({ a: pending, b: p, name: 'wall to wall ' + (meas.length + 1), tape: '' });
+    pending = null; render();
+  }
+  draw();
+});
+window.addEventListener('mouseup', () => drag = null);
+cv.addEventListener('mousemove', e => {
+  mouse = { x: e.offsetX, y: e.offsetY, ctrl: e.ctrlKey };
+  if (drag) { offX = drag.ox + e.clientX - drag.x; offY = drag.oy + e.clientY - drag.y; }
+  draw();
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); if (!img) return;
+  const f = e.deltaY < 0 ? 1.2 : 1 / 1.2, m = toMap(e.offsetX, e.offsetY);
+  scale = Math.max(0.2, Math.min(80, scale * f));
+  offX = e.offsetX - m.x * scale; offY = e.offsetY - m.y * scale; draw();
+}, { passive: false });
+
+function draw(target = ctx, w = cv.width, h = cv.height) {
+  target.fillStyle = '#888'; target.fillRect(0, 0, w, h);
+  if (!img) return;
+  target.imageSmoothingEnabled = false;
+  target.drawImage(img, offX, offY, mapW * scale, mapH * scale);
+  target.lineWidth = 2; target.font = 'bold 13px Segoe UI, Arial';
+  meas.forEach((m, i) => line(target, m.a, m.b, '#d01818', `${i + 1}: ${distCm(m.a, m.b).toFixed(1)} cm`));
+  if (pending && mouse && target === ctx) {
+    let b = toMap(mouse.x, mouse.y); if (mouse.ctrl) b = lockAxis(pending, b);
+    line(target, pending, b, '#1060d0', `${distCm(pending, b).toFixed(1)} cm`);
+  }
+  if (mouse && target === ctx) {
+    const p = toMap(mouse.x, mouse.y);
+    hud.textContent = `pixel ${Math.floor(p.x)}, ${Math.floor(p.y)}   zoom ${scale.toFixed(1)}×` +
+      (pending ? '   click point B (Ctrl = straight)' : '   click point A');
+  }
+}
+function line(t, a, b, col, txt) {
+  const A = toScr(a), B = toScr(b);
+  t.strokeStyle = col; t.fillStyle = col;
+  t.beginPath(); t.moveTo(A.x, A.y); t.lineTo(B.x, B.y); t.stroke();
+  [A, B].forEach(p => { t.beginPath(); t.arc(p.x, p.y, 4, 0, 7); t.fill(); });
+  const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+  t.fillStyle = 'rgba(255,255,255,.85)'; const tw = t.measureText(txt).width;
+  t.fillRect(mx + 6, my - 16, tw + 6, 18); t.fillStyle = col; t.fillText(txt, mx + 9, my - 3);
+}
+
+function render() {
+  const tb = document.getElementById('rows'); tb.innerHTML = '';
+  let n = 0, ok = 0;
+  meas.forEach((m, i) => {
+    const d = distCm(m.a, m.b), tape = parseFloat(m.tape);
+    const err = isFinite(tape) ? d - tape : null;
+    const tr = document.createElement('tr');
+    if (err !== null) { n++; if (Math.abs(err) <= limit()) { ok++; tr.className = 'pass'; } else tr.className = 'fail'; }
+    tr.innerHTML = `<td>${i + 1}</td><td><input class="name" value="${m.name.replace(/"/g, '&quot;')}"></td>
+      <td>${d.toFixed(1)}</td><td><input type="number" step="0.1" value="${m.tape}"></td>
+      <td>${err === null ? '' : (err >= 0 ? '+' : '') + err.toFixed(1)}</td>`;
+    const [nm, tp] = tr.querySelectorAll('input');
+    nm.onchange = () => { m.name = nm.value; };
+    tp.onchange = () => { m.tape = tp.value; render(); };
+    tb.appendChild(tr);
+  });
+  const s = document.getElementById('summary');
+  if (!meas.length) s.textContent = '';
+  else if (!n) s.textContent = 'Type the tape distance for each line.';
+  else s.textContent = `Run ${document.getElementById('run').value}: ${ok} of ${n} within ±${limit()} cm` +
+    (n === meas.length ? (ok === n ? ' → run PASSES' : ' → run FAILS') : ' (some tape values missing)');
+  draw();
+}
+document.getElementById('undo').onclick = () => { if (pending) pending = null; else meas.pop(); render(); };
+document.getElementById('clear').onclick = () => { if (confirm('Remove all measurements?')) { meas = []; pending = null; render(); } };
+
+function stamp() { return new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'); }
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+document.getElementById('csv').onclick = () => {
+  const run = document.getElementById('run').value;
+  const rows = [['run', 'map_file', 'resolution_m_per_px', 'number', 'what', 'map_cm', 'tape_cm', 'error_cm', 'within_limit', 'limit_cm',
+                 'ax_px', 'ay_px', 'bx_px', 'by_px']];
+  meas.forEach((m, i) => {
+    const d = distCm(m.a, m.b), t = parseFloat(m.tape), e = isFinite(t) ? d - t : '';
+    rows.push([run, mapName, res(), i + 1, m.name, d.toFixed(1), isFinite(t) ? t : '', e === '' ? '' : e.toFixed(1),
+               e === '' ? '' : Math.abs(e) <= limit(), limit(), m.a.x.toFixed(1), m.a.y.toFixed(1), m.b.x.toFixed(1), m.b.y.toFixed(1)]);
+  });
+  const csv = rows.map(r => r.map(v => /[",]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\r\n');
+  download(`req_rs_05_run${run}_${stamp()}.csv`, new Blob([csv], { type: 'text/csv' }));
+};
+document.getElementById('png').onclick = () => {
+  if (!img) return;
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  draw(c.getContext('2d'), c.width, c.height);
+  c.toBlob(b => download(`req_rs_05_run${document.getElementById('run').value}_map_${stamp()}.png`, b));
+};
+resize();
+</script>
+</body>
+</html>
