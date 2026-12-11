@@ -16,5 +16,10 @@ The earlier camera screenshot contains a person's face. Review it and the new re
 
 The [BME680 model-input examples](../experiments/bme680-edge-impulse/2026-12-07/README.md) and [three-point gas-map illustration](../experiments/gas-map-illustration/2026-12-08/README.md) are design/testing materials. Their fabricated values and positions are labelled separately from physical evidence.
 
+My [Pi and laptop bring-up log](pi-bringup/2026-12-10/README.md) records the
+camera, BME680, Edge Impulse, C1, and map-measurement steps with their 12
+referenced screenshots. It is a development record; its open checks remain
+listed in the log.
+
 The [repository project memory](../memory.md) provides historical context. The
 working shared memory remains in `SCHOOL/GAS ROBOT AGENTS/MEMORY.md`.

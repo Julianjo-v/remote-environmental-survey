@@ -1,0 +1,197 @@
+# Pi Zero 2 W bring-up log
+
+Record of what was actually done on the Pi while following `STEP_BY_STEP_GUIDE.md`,
+what went wrong, how it was fixed, and the settings in use. Everything here comes
+from my own terminal output, screenshots and photos, unless it is marked otherwise.
+Updated as I progress. Photos/screenshots are in `bringup_images/`. Times are Toronto (UTC−5); dashboard timestamps are UTC.
+
+## Setup in use
+
+| Item | Value |
+| --- | --- |
+| Pi | Raspberry Pi Zero 2 W, hostname `JUJU`, user `nukkilw` |
+| OS | Raspbian GNU/Linux 13, kernel 6.18.65+rpt-rpi-v7, `armv7l` (32-bit) |
+| Python | 3.13, venv `~/gate2-venv` |
+| Network during bring-up | home Wi-Fi (`netplan-wlan0-GOOBER`), Pi IP `10.0.0.197`, laptop `10.0.0.56` |
+| Camera | OV5647 (Camera Module v1), CSI |
+| Gas sensor | BME680 (CJMCU-680) on I2C bus 1, address **0x77** |
+| AI model | `pi_zero2w_integration/model/gas_model_armv7.eim` (Edge Impulse, Linux ARMv7, SHA-256 `feddf3c9…37d21014`) |
+| LiDAR | RPLIDAR C1, not yet tested |
+
+**How I control the Pi:** SSH from Windows Terminal (`ssh nukkilw@10.0.0.197`) so I
+can paste commands. Every new SSH window needs `source ~/gate2-venv/bin/activate`
+first. The prompt must start with `(gate2-venv)`.
+
+---
+
+## 2026-12-10 (evening)
+
+### Stage 3: Install
+- **Problem:** `bash ~/pi_zero2w_integration/setup/01_install.sh` gave "Is a directory".
+- **Fix:** exact cause not recorded (likely a path or space typo). The install later completed
+  (the venv, BME680 library and Edge Impulse SDK were present).
+
+### Stage 4a: Camera ✅
+- `rpicam-hello --list-cameras` → `0 : ov5647 [2592x1944 10-bit GBRG]`.
+- **Problem 1:** `--encoder hw` failed with "unrecognized arguments: -- encoder hw".
+  **Fix:** I had typed a space. The correct flag is `--encoder` (no space).
+- **Problem 2:** I didn't know which Wi-Fi/IP to use. **Fix:** used
+  `nmcli connection show --active` (shows the Wi-Fi name) and the IP shown at login
+  (`10.0.0.197`). The laptop must be on the same Wi-Fi.
+- **Result:** `python3 ~/pi_zero2w_integration/fpv/fpv_stream_hw.py --encoder hw` printed
+  `FPV (hw encoder) on port 8000`. The laptop opened `http://10.0.0.197:8000`, and the Pi log
+  showed `GET /stream.mjpg 200`. **Hardware encoder works.** (Video delay not measured yet.)
+
+  ![Camera detected, encoder typo](bringup_images/01_camera_detected_and_encoder_typo.jpg)
+  ![Stream served to laptop; first I2C scan empty](bringup_images/02_camera_stream_ok_i2c_empty.jpg)
+
+### Stage 4b: BME680 ✅
+- **Problem 1:** `sudo i2cdetect -y 1` showed an empty grid.
+  **Cause:** SDA and SCL wires were swapped. **Fix:** SDA → pin 3, SCL → pin 5
+  (VCC → pin 1, GND → pin 6). After that, the grid showed **77**.
+
+  ![I2C scan shows 0x77, gate2 running](bringup_images/04_i2c_0x77_found_gate2_running.jpg)
+- **Problem 2:** the `gate2_pi.py` page stayed on "Waiting for sensor..." even though
+  the program ran. **Cause:** bug in the page code (`join('\n')` inside a Python
+  string turned into a real line break, so the page's JavaScript never ran).
+
+  ![Page stuck on Waiting for sensor](bringup_images/03_dashboard_waiting_for_sensor.jpg)
+
+  **Fix (on the Pi copy):**
+  ```bash
+  cd ~/pi_gate2_controller
+  python3 - <<'EOF'
+  p='gate2_pi.py'; s=open(p).read()
+  s=s.replace("join('\\n')", "join('\\\\n')"); open(p,'w').write(s)
+  EOF
+  ```
+  ✅ Windows copy fixed too (2026-12-10, same one-line change).
+- **Problem 3:** `ModuleNotFoundError: No module named 'board'`.
+  **Cause:** new SSH window without the venv. **Fix:** `source ~/gate2-venv/bin/activate`.
+- **Result:** `python3 gate2_pi.py --i2c-address 0x77 --port 8080` showed live readings,
+  e.g. **26.47 °C, 43.27 %, 995.84 hPa, 6393 Ω** (02:54 UTC).
+
+  ![BME680 live readings](bringup_images/05_bme680_live_readings.jpg)
+
+### Stage 4c: Edge Impulse model ✅ (loads and scores; threshold not validated)
+- `file` → `ELF 32-bit LSB executable, ARM, EABI5 ... ld-linux-armhf.so.3` (correct build).
+- **Problem:** the Edge Impulse Python library failed to import. First it was
+  `No module named 'pyaudio'`, then `No module named 'six'`. The library loads its audio and
+  camera helpers even for a gas model.
+  **Fix:** `sudo apt install -y python3-pyaudio python3-opencv python3-six`
+  (now also added to `setup/01_install.sh`).
+- **Model parameters printed on the Pi:**
+  `axis_count 1` (gas only), `input_features_count 5`, `interval_ms 10009`
+  (5 readings × 10 s ≈ 50 s window), `has_anomaly 2` (anomaly score, no labels).
+- **Run command:**
+  ```bash
+  python3 ~/pi_gate2_controller/gate2_pi.py --i2c-address 0x77 --sample-seconds 10 \
+    --model ~/pi_zero2w_integration/model/gas_model_armv7.eim --ei-threshold 3 --port 8080
+  ```
+  The page showed `Edge Impulse: loaded (1 axes, 5 samples)`.
+- **Observed scores (dashboard screenshots, UTC):**
+
+  | Time | Gas (Ω) | Score | Condition |
+  | --- | --- | --- | --- |
+  | 03:04:02 | 6,777 | 17.55 | sensor still warming up, normal air |
+  | 03:06:22 | 10,339 | 1.09 | normal air |
+  | 03:07:52 | 7,919 | 38.03 | after I held a stimulus near the sensor |
+
+  ![Score 17.55 during warm-up](bringup_images/06_model_score_17_warmup.jpg)
+  ![Score 1.09 in normal air](bringup_images/07_model_score_1_normal_air.jpg)
+  ![Score 38.03 after stimulus](bringup_images/08_model_score_38_stimulus.jpg)
+
+- **Notes:** the high score during warm-up means the BME680 needs ~20–30 min of warm-up
+  before a survey. Only **one** stimulus trial so far. Threshold 3 is still provisional
+  (it came from synthetic training data). The model was trained on synthetic data
+  (~37 kΩ), while this sensor reads ~7–10 kΩ, so it may need retraining with real data
+  from this sensor.
+
+### Stage 4d: LiDAR, scan-only ✅
+- Command: `python3 ~/pi_gate2_controller/c1_pi_mapper.py --serial /dev/ttyUSB0 --scan-only`
+- **Result:** the C1 spun and reported steady revolutions (146+ seen), each with
+  **264–281 of 360** valid angle bins. No resets or errors were seen in the screenshot.
+  (Some bins are empty, which is normal for open space or out-of-range directions.)
+
+  ![C1 scan-only revolutions](bringup_images/09_c1_scan_only_ok.jpg)
+
+### Stage 4d: LiDAR, growing map 🔧 (fix applied, retest pending)
+- Command: `python3 c1_pi_mapper.py --serial /dev/ttyUSB0 --port 8081 --output ~/c1_test_map`
+- **Problem:** with the sensor **stationary**, the map was full of streaks and dotted
+  lines near the edges (375 scans, 268 valid rays, pose steady at 7.49, 7.51 m).
+
+  ![Map with fake 12 m walls](bringup_images/10_c1_map_fake_12m_walls_bug.jpg)
+
+- **Cause (bug in `c1_pi_mapper.py`):** directions with no reading (~90 of 360 per
+  turn) were filled with 12,000 mm. BreezySLAM treats any non-zero value as an obstacle
+  (`coreslam.c`: only `0` means no obstacle), so it drew fake walls 12 m away.
+- **Fix (applied to the Pi copy):** empty directions are now `0`, and the no-detection
+  range is `Laser(360, 10, 360, 4000)` (4 m, room scale) instead of 12000.
+  ```bash
+  cd ~/pi_gate2_controller
+  python3 - <<'EOF'
+  p='c1_pi_mapper.py'; s=open(p).read()
+  s=s.replace("[max_mm] * 360","[0] * 360").replace("[self.max_mm] * 360","[0] * 360")
+  s=s.replace("Laser(360, 10, 360, 12000)","Laser(360, 10, 360, 4000)")
+  open(p,'w').write(s)
+  EOF
+  ```
+  ✅ Windows copy fixed too (2026-12-10). Retest of the Pi map is still pending. Decided to map on
+  the laptop instead for now (see `LAPTOP_MAPPING_WITH_PI_GAS.md`).
+
+### Laptop growing map: one-press launcher (new, not yet run)
+- **Problems while starting by hand:** `usbipd attach` said "There is no WSL 2 distribution
+  running" (Ubuntu must be open first); `--1-1` was missing `busid`; `source ...` was typed in
+  PowerShell instead of Ubuntu.
+- **Fix:** new `SEM 5 PROJECT\laptop_mapping\START_MAPPING.bat`. Double-click it and it opens
+  the Ubuntu window first, attaches the C1 by hardware ID `10c4:ea60` (asks for admin once if
+  not shared), then `start_mapping.sh` starts the C1 driver, frames, RF2O, SLAM Toolbox and
+  RViz (pre-set to `map` + `/map` + `/scan`), and sends the pose to the Pi if
+  `http://10.0.0.197:8080` answers. In that window, `s`+Enter saves the map and `q`+Enter stops.
+  Logs go to `~/mapping_logs/<time>/`.
+
+- **First run (Dec 11):** the C1-mapping tab closed at once with
+  `/opt/ros/jazzy/setup.bash: line 8: AMENT_TRACE_SETUP_FILES: unbound variable`, exit code 1.
+
+  ![start_mapping.sh set -u error](bringup_images/11_start_mapping_set_u_error.jpg)
+
+- **Cause:** `start_mapping.sh` had `set -u` (stop on any unset variable), and the ROS setup
+  file reads variables that are normally unset. **Fix:** removed `set -u` (line 8). ✅ Re-run worked (see next section).
+
+### Laptop growing map: first saved room map + REQ-RS-05 measurement ✅
+- **What I did (Dec 10, ~23:04):** double-clicked `START_MAPPING.bat` again after the fix. The C1
+  attached, RViz showed the growing map, and I walked the C1 around the room. Pressed `s`+Enter and
+  it saved `/home/nukkilw/room_map_20261210_230453.pgm` + `.yaml`
+  (Windows: `\\wsl$\Ubuntu-24.04\home\nukkilw\`). Pi was not used for this run.
+- **Settings:** `sllidar_c1_launch.py serial_port:=/dev/ttyUSB0`, static TF `base_link`→`laser` (0 offsets),
+  RF2O laser odometry, SLAM Toolbox online async with `~/mapper_params_handheld.yaml`
+  (`base_frame: base_link`), map resolution 0.05 m/px, saved with `map_saver_cli --fmt pgm`.
+- **How I measured it:** opened the `.pgm` + `.yaml` in `laptop_mapping\map_measure.html`, clicked
+  the inside edges of opposite walls, and typed in the tape-measure distance for the same walls.
+
+  ![Measured laptop map, run 1](bringup_images/12_laptop_map_req_rs_05_measured.jpg)
+
+| Measurement | Map | Tape | Error |
+|---|---|---|---|
+| Wall to wall 1 (long) | 462.0 cm | 459 cm | +3.0 cm |
+| Wall to wall 2 (short) | 301.3 cm | 300 cm | +1.3 cm |
+| Wall to wall 3 (long) | 462.3 cm | 458 cm | +4.3 cm |
+| Wall to wall 4 (short) | 306.3 cm | 304 cm | +2.3 cm |
+
+- **Result:** all within ±10 cm (max 4.3 cm), so **REQ-RS-05 passed** (my assessment, one run recorded).
+  CSV + marked map in `laptop_mapping\req_rs_05_evidence\`. Pushed as evidence to GitHub in
+  `evidence/req-rs-05-lidar-mapping/2026-12-10/`.
+
+---
+
+## Still to do
+- [x] 4d LiDAR scan-only
+- [ ] 4d LiDAR growing map on the Pi (optional now; laptop map used instead)
+- [x] Laptop growing map saved + REQ-RS-05 measured (run 1)
+- [ ] Repeat stimulus test 3–5× and record clean vs stimulus scores
+- [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
+- [ ] Stage 6 hotspot, Stage 7 services, Stage 8 laptop dashboard
+- [ ] Stage 9 combined load + video delay with mapping running
+- [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
+- [x] Fix the empty-direction bug in the Windows copy of `c1_pi_mapper.py`
+- [ ] Laptop mapping + Pi gas run (`LAPTOP_MAPPING_WITH_PI_GAS.md`)
