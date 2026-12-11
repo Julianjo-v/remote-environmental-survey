@@ -268,6 +268,67 @@ first. The prompt must start with `(gate2-venv)`.
 
 ---
 
+## 2026-12-11 (morning)
+
+### Watch joins the Pi hotspot by itself (RX3 sketch) ✅
+- **Goal:** the watch must be on RoverAP so the Pi can send it the survey map.
+- **Problem 1:** with the RX2 sketch, the `/wifi` page said "Saved. Watch is joining Wi-Fi..."
+  but the watch stayed on "Setup IP". **Fix:** made a new sketch
+  `SEM 5 PROJECT\watch_map_receiver_roverap\` (header "MAP RX3") that joins RoverAP at power-on
+  with the fixed address **10.42.0.6** (gateway 10.42.0.1) and retries every 20 s. The old RX2
+  sketch is unchanged.
+- **Problem 2:** the watch saw RoverAP (−57 dBm, channel 6) and the password `ROVER_PASS` was
+  right, but the serial monitor showed `RoverAP refused/dropped, reason 2` (auth expired) again
+  and again. Lowering the watch TX power (8.5 dBm) and moving its backup AP to channel 6 did not
+  fix it. **Fix (on the Pi):**
+  `sudo nmcli connection modify RoverAP wifi-sec.pmf disable` then
+  `sudo nmcli connection up RoverAP` (PMF = protected management frames, off).
+- **Result:** the watch shows **`Pi IP: 10.42.0.6`**. The watch upload page also works at
+  `http://10.42.0.6` from the laptop on RoverAP; first map over the hotspot:
+
+  ![First map on the watch over RoverAP](bringup_images/21_watch_first_map_over_roverap.jpg)
+
+- **Settings:** RoverAP now has `wifi-sec.pmf disable`. Pi map image shrunk to 320 × 250
+  (`sed` on `watch_map.py`) because the watch rejects images taller than 250 px.
+
+### REQ-RS-06 + REQ-RS-09: survey map sent from the Pi to the watch ✅ passed
+- **Setup:** Pi `gate2_pi.py ... --watch-url http://10.42.0.6`; laptop `START_MAPPING.bat`.
+- **Run (Pi server log):** survey 10:48:35 → 5 points → Finish 10:49:32, then **Send to watch
+  7 times**, all HTTP 200. Marks at 10:46 failed (HTTP 400) because the pose was not reaching the
+  Pi yet.
+- **Timing (my reading of the stopwatch video):** about **1.1 s** and **1.0 s** (limit 5 s).
+
+  ![Watch next to the stopwatch during Send to watch](bringup_images/22_send_to_watch_video_still.jpg)
+
+- **Close-up (second run, 2 points):** the watch shows the survey map, P1 (26.1 °C, 39 %, G 86)
+  and **A1 (26.1 °C, 39 %, G 239 !)** in red, same as the dashboard.
+
+  ![Watch close-up with P1 and A1](bringup_images/25_watch_closeup_survey_map_p1_a1.jpg)
+
+- **REQ-RS-06 passed, REQ-RS-09 passed** (my assessment). Evidence pushed to GitHub main
+  (`bc266f3`, `fd77b62`).
+
+### Everything together: FPV + gas/AI + LiDAR map + watch ✅ (first run)
+- **What runs:** Pi: `fpv_stream_hw.py --encoder hw` in the background (port 8000) and
+  `gate2_pi.py` (port 8080, BME680 + AI model + survey + Send to watch). Laptop: `START_MAPPING.bat`
+  (C1 LiDAR map + position to the Pi) and `ROVER_DASHBOARD.html` (one page with the survey page,
+  which already shows the live camera). Watch: RX3 on RoverAP.
+- **Result:** live camera, BME680 readings (baseline 18,570 Ω), Edge Impulse loaded, survey map
+  with 2 located points, and the map sent to the watch.
+
+  ![Dashboard: survey part](bringup_images/23_all_together_dashboard_survey.jpg)
+  ![Dashboard: live camera part](bringup_images/24_all_together_dashboard_camera.jpg)
+
+- **Problem:** on the first try the LiDAR position never reached the Pi, so no points could be
+  saved. **Cause:** `start_mapping.sh` checks once if the Pi is up; if gate2 is not running yet it
+  skips the position link ("NOTE: Pi not reachable"). **Fix:** start the Pi program first, then
+  `START_MAPPING.bat`, and check that the page shows *Pose: x, y m* before Start survey.
+- **Problem:** the separate FPV box I put on the left of `ROVER_DASHBOARD.html` stayed black.
+  **Fix:** removed it; the survey page's own live camera works.
+- Full run steps: `SEM 5 PROJECT\prototype_all_together\README.md`.
+
+---
+
 ## Still to do
 - [x] 4d LiDAR scan-only
 - [ ] 4d LiDAR growing map on the Pi (optional now; laptop map used instead)
@@ -278,6 +339,9 @@ first. The prompt must start with `(gate2-venv)`.
 - [x] REQ-RS-02 delay test (≈0.10–0.19 s), passed
 - [ ] Stage 7 services, Stage 8 laptop dashboard
 - [ ] Stage 9 combined load + video delay with mapping running
+- [x] Watch joins RoverAP (RX3 + PMF off) and Pi sends map: REQ-RS-06 + 09 passed
+- [x] Everything together (FPV + gas/AI + laptop LiDAR + watch), first run
+- [x] START_MAPPING now waits up to 2 min for the Pi (start order no longer matters; not yet re-tested)
 - [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
 - [x] Fix the empty-direction bug in the Windows copy of `c1_pi_mapper.py`
 - [x] Laptop mapping + Pi gas run: REQ-RS-03 + 04 passed

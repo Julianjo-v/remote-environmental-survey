@@ -132,6 +132,13 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — First all-together prototype run (no mobile robot): Pi FPV
+  camera + BME680/AI survey page, laptop C1 LiDAR map sending position, and the
+  watch on `RoverAP`, shown on one laptop page (`ROVER_DASHBOARD.html`). Problem:
+  the laptop launcher checked only once for the Pi, so the first survey got no
+  position; `start_mapping.sh` now waits up to 2 min for the Pi (not yet re-tested).
+  Folder: `evidence/prototype-all-together/2026-12-11/`. Bring-up log updated
+  (images 21–25).
 - 2026-12-11 — `REQ-RS-06` passed (my assessment). After a survey (5 marked
   points), the Pi sent the survey map to the watch over `RoverAP` 7 times, all
   HTTP 200; two sends timed from video took about 1.1 s and 1.0 s (limit 5 s).
