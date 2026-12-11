@@ -179,7 +179,7 @@ first. The prompt must start with `(gate2-venv)`.
 | Wall to wall 4 (short) | 306.3 cm | 304 cm | +2.3 cm |
 
 - **Result:** all within ±10 cm (max 4.3 cm).
-- **Runs 2–5:** I measured the map four more times with the tool and saved a CSV each time
+- **Runs 2–5:** I did four more separate mapping runs, measured each one with the tool and saved a CSV each time
   (`req_rs_05_run2…run5_*.csv`). Largest error per run: run 2 +6.9 cm, run 3 +6.2 cm,
   run 4 +6.5 cm, run 5 +6.3 cm. All 17 distances in the 5 runs were within ±10 cm, so
   **REQ-RS-05 passed (5 of 5 runs)**. The map always came out a few cm bigger than the tape.

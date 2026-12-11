@@ -89,8 +89,9 @@ I took two measurements along the long side of the room and two along the short
 side. Each measured line is drawn on the [marked map](req-rs-05-run1-marked-map.png).
 The exact numbers and click positions (in map pixels) for each run are in the
 `req-rs-05-run<N>-measurements.csv` files. Only run 1 has a saved marked-map
-image. In every CSV the `map_file` column is `room_map_20261210_230453.pgm`,
-which is the map that was open in the measuring page. The run 5 file has `4` in
+image. Each of the five runs was a separate mapping run. In every CSV the
+`map_file` column shows `room_map_20261210_230453.pgm`, and the saved maps for
+runs 2 to 5 are not included here. The run 5 file has `4` in
 its `run` column because I did not change the run number in the page before
 saving; the file name and save time (04:49:55 UTC) show that it is run 5.
 
