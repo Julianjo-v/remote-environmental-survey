@@ -2,7 +2,7 @@
 
 On 2026-12-11 I ran a short survey and sent the finished survey map from the Raspberry Pi Zero 2 W to the Waveshare ESP32-S3-Touch-AMOLED-2.06 watch over the Pi hotspot (`RoverAP`, Pi at `10.42.0.1`). This time the map came from the system itself (the Pi's **Send to watch** button), not from a phone upload like the [2026-12-10 photo test](../2026-12-10/README.md).
 
-**My assessment: REQ-RS-06 passed** (two timed sends of about 1.1 s and 1.0 s, limit 5 s). **REQ-RS-09: map display shown; the summary and anomaly marker still need a close-up photo of the watch.**
+**My assessment: REQ-RS-06 passed** (two timed sends of about 1.1 s and 1.0 s, limit 5 s). **REQ-RS-09 passed** (the watch shows the survey map, a summary line for each point and the anomaly marker).
 
 ## Setup
 
@@ -36,7 +36,15 @@ Both are far below the 5 s limit. These are my own visual readings, so they are 
 
 ## Display (REQ-RS-09)
 
-In the video, the watch MAP tab shows the map image sent by the Pi, and the image counter goes up after each send (for example Image 2/4 then Image 3/4). The video is too small to read the point labels, so I still need a close-up photo of the watch screen showing the survey points and the anomaly marker before I count REQ-RS-09 as fully passed. [watch-map-manual-upload-over-roverap.jpg](watch-map-manual-upload-over-roverap.jpg) shows an earlier manual upload (a LiDAR map image) through the watch's page at `http://10.42.0.6`, which proved the watch was reachable on the hotspot.
+[watch-closeup-survey-map-p1-a1.jpg](watch-closeup-survey-map-p1-a1.jpg) is a close-up of the watch after a second survey run that same morning (around 11:29, 2 located points). The watch MAP tab shows the same survey map as the dashboard:
+
+- the room map from the C1 LiDAR,
+- a circle for point **P1** and for the anomaly **A1**,
+- a summary line for each point: **P1: 26.1 °C, 39 %, G 86** and **A1: 26.1 °C, 39 %, G 239 !** (A1 is in red with "!", above the 125 flag).
+
+So the watch shows the map, the summary and the anomaly indication together. **My assessment: REQ-RS-09 passed.** The summary is the legend printed on the map image; the watch INFO tab is still a placeholder.
+
+In the timed video, the image counter goes up after each send (for example Image 2/4 then Image 3/4). [watch-map-manual-upload-over-roverap.jpg](watch-map-manual-upload-over-roverap.jpg) shows an earlier manual upload (a LiDAR map image) through the watch's page at `http://10.42.0.6`, which proved the watch was reachable on the hotspot.
 
 ## Problem I fixed on the way
 
@@ -53,4 +61,4 @@ After this, the watch joined right away and showed `Pi IP: 10.42.0.6`.
 
 - One session in one room, with only two sends timed from the video.
 - The times come from a video, not from a logged clock.
-- The close-up of the watch showing the summary and anomaly is still missing (REQ-RS-09).
+- The close-up (REQ-RS-09) is from a second, shorter run (2 points), not from the timed run.

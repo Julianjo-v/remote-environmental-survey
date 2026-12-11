@@ -136,8 +136,9 @@ The following should not be assumed without a new decision and supporting tests:
   points), the Pi sent the survey map to the watch over `RoverAP` 7 times, all
   HTTP 200; two sends timed from video took about 1.1 s and 1.0 s (limit 5 s).
   The watch runs the new RX3 sketch (joins `RoverAP` at 10.42.0.6); the Pi hotspot
-  needed PMF turned off (Wi-Fi reason 2 before). `REQ-RS-09` still needs a
-  close-up of the summary and anomaly marker. Evidence:
+  needed PMF turned off (Wi-Fi reason 2 before). `REQ-RS-09` passed (my
+  assessment): a close-up shows the watch with the survey map, P1/A1 summary
+  lines and the red A1 anomaly marker (G 239 !). Evidence:
   `evidence/req-rs-06-watch-transfer/2026-12-11/README.md`.
 - 2026-12-11 — `REQ-RS-03` and `REQ-RS-04` passed (my assessment). Pi BME680 +
   Edge Impulse model with the laptop C1 map and position bridge: four located
