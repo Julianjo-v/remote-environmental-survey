@@ -132,6 +132,11 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — `REQ-RS-03` and `REQ-RS-04` passed (my assessment). Pi BME680 +
+  Edge Impulse model with the laptop C1 map and position bridge: four located
+  records (P1–P3, A1) with temperature, humidity and relative gas on the survey
+  map; baseline 14,979 Ω; A1 flagged at index 152 (≥ 125). Evidence:
+  `evidence/req-rs-03-relative-gas/2026-12-11/README.md`.
 - 2026-12-11 — `REQ-RS-02` delay test over the Pi hotspot: six stopwatch
   photos showed 0.10–0.19 s video delay (hardware MJPEG, `RoverAP`, laptop
   browser viewer, close range). `REQ-RS-02` passed (my assessment: the

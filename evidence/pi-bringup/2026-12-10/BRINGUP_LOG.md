@@ -228,6 +228,44 @@ first. The prompt must start with `(gate2-venv)`.
 - **Result: REQ-RS-02 passed** (my assessment). I viewed it in the laptop browser at short range;
   in my POC the stream is a web page any wireless device on the hotspot can open (phone shown on Dec 4).
 
+### Laptop map stalled after one scan (morning of Dec 11) 🔧 fixed
+- **Problem 1:** the C1 did not spin. Ubuntu showed `ttyUSB0`, `ttyUSB1` and `ttyUSB2` and the
+  driver used `ttyUSB0`, which was not the C1. **Fix:** unplugged other USB boards,
+  `wsl --shutdown`, replugged the C1, then `START_MAPPING.bat`.
+- **Problem 2:** the map showed one scan and then froze (red scan dots did not move).
+  The C1 driver log was healthy (10 Hz, health OK) but `/scan` stopped flowing after a few
+  seconds; RF2O logged "Waiting for laser_scans" the whole time and `/odom_rf2o` never existed.
+  `q` no longer stopped the C1 and `usbipd` said the C1 was "already attached" while Ubuntu had
+  no `ttyUSB` at all, so the USB link to WSL was stuck. **Fix:** restarted the laptop, plugged in
+  only the C1, ran `START_MAPPING.bat` again, and the map grew normally.
+- **Change:** `start_mapping.sh` now sets `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` and sends the
+  pose to `http://10.42.0.1:8080` (Pi on the hotspot).
+
+### REQ-RS-03 + REQ-RS-04: gas readings and anomaly on the map ✅
+- **Setup:** Pi on hotspot RoverAP running
+  `gate2_pi.py --model gas_model_armv7.eim --ei-threshold 3 --map-yaml ~/laptop_map/map.yaml`
+  (BME680 every 10 s). Laptop running `START_MAPPING.bat` (C1 + RF2O + SLAM Toolbox), which also
+  sends the C1 position to the Pi. I held the C1 next to the BME680 while walking.
+- **Baseline:** pressed *Set baseline* in clean air → **14,979 Ω** (mean of last 10 readings).
+  Anomaly rule: relative gas index = 100 × baseline ÷ gas resistance, flag at **≥ 125**.
+- **First try:** the anomaly rule worked (A1 index 275 + Edge Impulse score 519, A2 151, A3 136),
+  but *Pose* was "unavailable", so the events were saved as UNLOCATED.
+
+  ![Anomalies flagged, first try (unlocated)](bringup_images/19_gas_anomalies_baseline_125_unlocated_run.jpg)
+
+- **Final run:** Start survey → saved P1, P2, P3 at three spots → held a gas stimulus near the
+  BME680 at a fourth spot → **A1** saved automatically → `s` to save the map → copied the
+  newest `room_map_*` to the Pi with `scp` → Finish survey.
+- **Result:** *Located points: 4*. The survey map shows P1–P3 and the anomaly A1 with 0.5 m
+  display circles. Legend: P2 26.2 °C 42 % index 95, P3 26.2 °C 42 % index 94,
+  **A1 26.2 °C 42 % index 152 !** (above 125).
+
+  ![Survey map with 3 points and 1 anomaly](bringup_images/20_survey_map_3_points_1_anomaly.jpg)
+
+- **REQ-RS-03 passed** (3+ located records with temperature, humidity and relative gas on the
+  map) and **REQ-RS-04 passed** (anomaly flagged at index 152 ≥ 125), my assessment.
+  Note: the saved map shows some doubled wall outlines, which is SLAM drift from walking.
+
 ---
 
 ## Still to do
@@ -242,4 +280,4 @@ first. The prompt must start with `(gate2-venv)`.
 - [ ] Stage 9 combined load + video delay with mapping running
 - [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
 - [x] Fix the empty-direction bug in the Windows copy of `c1_pi_mapper.py`
-- [ ] Laptop mapping + Pi gas run (`LAPTOP_MAPPING_WITH_PI_GAS.md`)
+- [x] Laptop mapping + Pi gas run: REQ-RS-03 + 04 passed
