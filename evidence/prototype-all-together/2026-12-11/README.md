@@ -52,15 +52,15 @@ The old page is still at `http://10.42.0.1:8080`.
 
 ![One-screen dashboard, desk test in demo mode (no camera or map)](one_screen_dashboard_demo.png)
 
-## What is verified and what is not (2026-12-11, noon)
+## What is verified (2026-12-11, 12:12)
 
 | Item | Status |
 |---|---|
 | FPV + gas/AI + LiDAR map + watch running together, map sent to watch | Verified (first run, photos below) |
-| `/dash` one-screen page | Desk-tested by me in demo mode only (fits 1366×720, no scroll); not yet confirmed on the Pi |
-| Autostart services (`04_autostart_current.sh`) | Installed through `COPY_TO_PI.bat`; reboot test result not reported yet |
-| Survey sync (Start = fresh map, Finish = map copied to Pi) | Written; not yet confirmed in a full run |
-| `start_mapping.sh` waits for the Pi | Written; not yet confirmed |
+| `/dash` one-screen page | Working on the Pi (I confirmed it at 12:12; no screenshot saved) |
+| Autostart services (`04_autostart_current.sh`) | Working: the Pi starts the camera and survey program after unplugging and replugging (I confirmed it) |
+| Survey sync (Start = fresh map, Finish = map copied to Pi) | Working (I confirmed it) |
+| `start_mapping.sh` waits for the Pi | Working (I confirmed it) |
 
 ## Files in this folder
 
@@ -97,7 +97,7 @@ Watch during the timed Send to watch test, and the first map over RoverAP:
 
 ## Known problems
 
-- **Start order (fixed, not yet confirmed).** On the first run, `START_MAPPING.bat` checked only
+- **Start order (fixed and confirmed).** On the first run, `START_MAPPING.bat` checked only
   once for the Pi, so when the Pi program started later no position was sent and points could
   not be saved. `start_mapping.sh` now waits up to 2 minutes for the Pi.
 - The watch is refused (Wi-Fi reason 2) unless PMF is off on RoverAP:

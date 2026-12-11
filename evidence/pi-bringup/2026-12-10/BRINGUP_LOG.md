@@ -327,7 +327,7 @@ first. The prompt must start with `(gate2-venv)`.
   **Fix:** removed it; the survey page's own live camera works.
 - Full run steps: `SEM 5 PROJECT\prototype_all_together\README.md`.
 
-### One-screen dashboard, autostart and survey sync (around noon) 🔧 installed, results pending
+### One-screen dashboard, autostart and survey sync (around noon) ✅
 - **Why:** on the laptop page I had to scroll down to see the readings and map, I had to paste
   3 commands on the Pi every time, and the map had to be saved with `s` and copied with `scp`.
 - **One-screen page:** new `dashboard.html` next to `gate2_pi.py`, served by the Pi at
@@ -345,7 +345,9 @@ first. The prompt must start with `(gate2-venv)`.
   *Start survey* starts a fresh map, *Finish survey* saves it and copies it to the Pi
   (`~/laptop_map/map.pgm/.yaml`). Needs the SSH key made once in Ubuntu (`ssh-keygen` +
   `ssh-copy-id`). The script also waits up to 2 min for the Pi.
-- **Result:** not reported yet (reboot test and a full survey with `/dash` pending).
+- **Result (12:12):** I confirmed everything works: `/dash` on one screen, the Pi starts the
+  camera and survey program by itself after a power cycle, and Start/Finish survey control the
+  map and copy it to the Pi. (No screenshot saved of this run.)
 - Full run steps: `prototype_all_together\README.md`.
 
 ---
@@ -358,11 +360,11 @@ first. The prompt must start with `(gate2-venv)`.
 - [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
 - [x] Stage 6 hotspot
 - [x] REQ-RS-02 delay test (≈0.10–0.19 s), passed
-- [ ] Stage 7 services, Stage 8 laptop dashboard (replaced by `04_autostart_current.sh` + `/dash`; confirm after reboot test)
+- [x] Stage 7 services, Stage 8 laptop dashboard (replaced by `04_autostart_current.sh` + `/dash`, confirmed)
 - [ ] Stage 9 combined load + video delay with mapping running
 - [x] Watch joins RoverAP (RX3 + PMF off) and Pi sends map: REQ-RS-06 + 09 passed
 - [x] Everything together (FPV + gas/AI + laptop LiDAR + watch), first run
-- [x] START_MAPPING now waits up to 2 min for the Pi (start order no longer matters; not yet re-tested)
+- [x] START_MAPPING now waits up to 2 min for the Pi (start order no longer matters; confirmed)
 - [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
 - [x] Fix the empty-direction bug in the Windows copy of `c1_pi_mapper.py`
 - [x] Laptop mapping + Pi gas run: REQ-RS-03 + 04 passed
