@@ -132,6 +132,10 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — `REQ-RS-02` delay test over the Pi hotspot: six stopwatch
+  photos showed 0.10–0.19 s video delay (hardware MJPEG, `RoverAP`, laptop
+  browser viewer, close range). Still to repeat with the phone as viewer at
+  5–10 m. Evidence: `evidence/req-rs-02-camera-stream/2026-12-11/README.md`.
 - 2026-12-10 — `REQ-RS-05` passed (my assessment). I saved a laptop SLAM map
   (`room_map_20261210_230453`, RPLIDAR C1 + RF2O + SLAM Toolbox in WSL 2 ROS 2
   Jazzy, 0.05 m per pixel) and compared four wall-to-wall distances with a tape

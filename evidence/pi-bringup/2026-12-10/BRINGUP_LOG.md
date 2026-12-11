@@ -12,7 +12,7 @@ Updated as I progress. Photos/screenshots are in `bringup_images/`. Times are To
 | Pi | Raspberry Pi Zero 2 W, hostname `JUJU`, user `nukkilw` |
 | OS | Raspbian GNU/Linux 13, kernel 6.18.65+rpt-rpi-v7, `armv7l` (32-bit) |
 | Python | 3.13, venv `~/gate2-venv` |
-| Network during bring-up | home Wi-Fi (`netplan-wlan0-GOOBER`), Pi IP `10.0.0.197`, laptop `10.0.0.56` |
+| Network during bring-up | Dec 10: home Wi-Fi (`netplan-wlan0-GOOBER`), Pi IP `10.0.0.197`, laptop `10.0.0.56` |
 | Camera | OV5647 (Camera Module v1), CSI |
 | Gas sensor | BME680 (CJMCU-680) on I2C bus 1, address **0x77** |
 | AI model | `pi_zero2w_integration/model/gas_model_armv7.eim` (Edge Impulse, Linux ARMv7, SHA-256 `feddf3c9…37d21014`) |
@@ -187,6 +187,47 @@ first. The prompt must start with `(gate2-venv)`.
   CSV + marked map in `laptop_mapping\req_rs_05_evidence\`. Pushed as evidence to GitHub in
   `evidence/req-rs-05-lidar-mapping/2026-12-10/`.
 
+## 2026-12-11 (after midnight)
+
+### Stage 6: Pi hotspot ✅
+- **What I did:** ran `sudo bash ~/pi_zero2w_integration/setup/02_hotspot.sh "RoverAP" "<password>"`
+  then `sudo nmcli connection up RoverAP`. The SSH window froze (expected, the Pi left home Wi-Fi).
+  The laptop joined Wi-Fi **RoverAP**.
+- **Problem:** `http://10.42.0.1:8000` did not load at first. **Cause:** the FPV program had been
+  started from the old SSH window, which died when the network switched. **Fix:** SSH again with
+  `ssh nukkilw@10.42.0.1`, activate the venv and start `fpv_stream_hw.py --encoder hw` again.
+- **Settings:** SSID `RoverAP`, 2.4 GHz channel 6, Wi-Fi power saving off, Pi = `10.42.0.1`,
+  autoconnects on every boot (home Wi-Fi back with `sudo nmcli connection down RoverAP`).
+
+### REQ-RS-02 video delay test (stopwatch method) ✅ delay well under 1 s
+- **What I did:** pointed the Pi camera at the Windows Clock stopwatch on my monitor and opened the
+  stream `http://10.42.0.1:8000` in the browser (Opera GX) on the **same laptop**, beside the
+  stopwatch. I took 6 photos of the screen with my phone. Delay = stopwatch time − time shown in the
+  video. Pi and laptop were close together on the Pi hotspot.
+- **Settings:** `fpv_stream_hw.py --encoder hw` (hardware MJPEG), OV5647 camera, hotspot RoverAP.
+
+| Photo | Stopwatch | Video | Delay |
+|---|---|---|---|
+| 1 | 22.05 s | 21.88 s | ≈0.17 s |
+| 2 | 20.98 s | 20.88 s | 0.10 s |
+| 3 | 20.10 s | 19.95 s | ≈0.15 s |
+| 4 | 19.16 s | 18.98 s | ≈0.18 s |
+| 5 | 18.13 s | 17.98 s | 0.15 s |
+| 6 | 16.69 s | 16.58 s | 0.11 s |
+
+  The last digit is sometimes blurred because it was changing when the photo was taken (≈±0.04 s).
+  Largest delay ≈0.19 s, far under the 1 s limit.
+
+  ![Delay photo 1](bringup_images/13_fpv_delay_photo_1.jpg)
+  ![Delay photo 2](bringup_images/14_fpv_delay_photo_2.jpg)
+  ![Delay photo 3](bringup_images/15_fpv_delay_photo_3.jpg)
+  ![Delay photo 4](bringup_images/16_fpv_delay_photo_4.jpg)
+  ![Delay photo 5](bringup_images/17_fpv_delay_photo_5.jpg)
+  ![Delay photo 6](bringup_images/18_fpv_delay_photo_6.jpg)
+
+- **Note:** the video was viewed in the laptop browser, not on the phone, and at short range.
+  REQ-RS-02 says "on the phone", so a repeat with the phone (and at 5–10 m) would match the wording exactly.
+
 ---
 
 ## Still to do
@@ -195,7 +236,10 @@ first. The prompt must start with `(gate2-venv)`.
 - [x] Laptop growing map saved + REQ-RS-05 measured (5 runs, all pass)
 - [ ] Repeat stimulus test 3–5× and record clean vs stimulus scores
 - [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
-- [ ] Stage 6 hotspot, Stage 7 services, Stage 8 laptop dashboard
+- [x] Stage 6 hotspot
+- [x] REQ-RS-02 delay test on laptop browser (≈0.10–0.19 s)
+- [ ] REQ-RS-02 repeat on the phone at 5–10 m
+- [ ] Stage 7 services, Stage 8 laptop dashboard
 - [ ] Stage 9 combined load + video delay with mapping running
 - [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
 - [x] Fix the empty-direction bug in the Windows copy of `c1_pi_mapper.py`
