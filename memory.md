@@ -132,6 +132,10 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — Requirement status at the end of Project I: `REQ-RS-01` to
+  `REQ-RS-06` and `REQ-RS-09` passed (my assessment). `REQ-RS-07` (cost),
+  `REQ-RS-08` (one-command build) and `REQ-RS-10` (custom PCB) are planned for
+  next semester (Project II); this is expected, not a gap.
 - 2026-12-11 — Around noon: added a one-screen dashboard served by the Pi at
   `http://10.42.0.1:8080/dash` (no scrolling; old page kept), Pi autostart
   services for the camera and survey program (`04_autostart_current.sh`, installed
