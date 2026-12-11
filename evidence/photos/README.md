@@ -76,20 +76,20 @@ The ESP32-S3 radio in this watch supports 2.4 GHz Wi-Fi only. It cannot detect o
 ```text
 remote-environmental-survey/
 |-- evidence/
-|   `-- source-code/
-|       `-- watch/
-|           |-- version-1-basic-wifi/
-|           |   |-- README.md
-|           |   |-- watch_wifi_scan_test.cpp
-|           |   `-- pin_config.h
-|           `-- version-2-squareline-wifi/
-`-- photos/
-    |-- README.md
-    `-- images/
-        |-- v1-wifi-scan-results.png
-        |-- v1-wifi-scanning-screen.png
-        |-- v2-squareline-wifi-scan-results.png
-        `-- v2-squareline-wifi-searching.png
+|   |-- source-code/
+|   |   `-- watch/
+|   |       |-- version-1-basic-wifi/
+|   |       |   |-- README.md
+|   |       |   |-- watch_wifi_scan_test.cpp
+|   |       |   `-- pin_config.h
+|   |       `-- version-2-squareline-wifi/
+|   `-- photos/
+|       |-- README.md
+|       `-- images/
+|           |-- v1-wifi-scan-results.png
+|           |-- v1-wifi-scanning-screen.png
+|           |-- v2-squareline-wifi-scan-results.png
+|           `-- v2-squareline-wifi-searching.png
 ```
 
 ## Basic Arduino IDE use

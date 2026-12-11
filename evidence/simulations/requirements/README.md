@@ -24,13 +24,13 @@ performed.
 From the repository root:
 
 ```powershell
-python -m pip install -r simulations/requirements/requirements.txt
-python simulations/requirements/run_all.py
-python -m unittest discover -s simulations/requirements/tests -v
+python -m pip install -r evidence/simulations/requirements/requirements.txt
+python evidence/simulations/requirements/run_all.py
+python -m unittest discover -s evidence/simulations/requirements/tests -v
 ```
 
 Generated CSV, JSON, and PNG files are written to
-`simulations/requirements/outputs/`.
+`evidence/simulations/requirements/outputs/`.
 
 The simulation package passes when all software checks produce the expected
 results. A software pass must not be reported as the physical requirement

@@ -23,4 +23,4 @@ Connect the phone to the same Wi-Fi network and open the URL printed by the scri
 
 **Partly supported, not yet passed.** I streamed from a laptop or desktop computer to my phone in this test. The camera model was not recorded, and operation on the planned Raspberry Pi Zero 2 W is not established here. The requirement also calls for phone video latency of at most 1 second. No timed camera-event-to-phone-display trials were supplied, so that limit remains open. Record the hardware, network, dated observations, and repeated latency measurements before marking the requirement supported.
 
-Related software-only evidence for [`REQ-RS-03`–`REQ-RS-05`](../../../simulations/requirements/README.md) and the existing [watch test record](../../source-code/watch/README.md) are kept separately. Those subsystem results do not prove the complete rover survey.
+Related software-only evidence for [`REQ-RS-03`–`REQ-RS-05`](../../simulations/requirements/README.md) and the existing [watch test record](../../source-code/watch/README.md) are kept separately. Those subsystem results do not prove the complete rover survey.

@@ -24,7 +24,7 @@ the final custom-PCB requirement.
   are measured subsystem evidence.
 - The Version 2 source package is preserved in
   [`evidence/source-code/watch/version-2-squareline-wifi/`](evidence/source-code/watch/version-2-squareline-wifi/),
-  and the V1/V2 test photos are stored under [`photos/images/`](photos/images/).
+  and the V1/V2 test photos are stored under [`evidence/photos/images/`](evidence/photos/images/).
 - A fresh isolated Arduino CLI build of the packaged V2 sketch succeeded using
   the documented board target and dependencies. The tested original sketch,
   packaged sketch, and reference C++ copy have matching hashes. The build used
@@ -58,9 +58,9 @@ the required watch, and the final custom PCB.
 - [Watch source and evidence limits](evidence/source-code/watch/README.md)
 - [Version 1 basic Wi-Fi source package](evidence/source-code/watch/version-1-basic-wifi/)
 - [Version 2 SquareLine/LVGL source package](evidence/source-code/watch/version-2-squareline-wifi/)
-- [Research photos and test notes](photos/README.md)
-- [V2 searching-state photo](photos/images/v2-squareline-wifi-searching.png)
-- [V2 scan-results photo](photos/images/v2-squareline-wifi-scan-results.png)
+- [Research photos and test notes](evidence/photos/README.md)
+- [V2 searching-state photo](evidence/photos/images/v2-squareline-wifi-searching.png)
+- [V2 scan-results photo](evidence/photos/images/v2-squareline-wifi-scan-results.png)
 
 The V1 and V2 tests support watch display, touch-interface, and 2.4 GHz Wi-Fi
 scanning feasibility. A hidden access point does not broadcast its SSID, so a
@@ -84,9 +84,10 @@ clean one-command build of the full integrated system.
 
 - [`paper/`](paper/) — proposal material and the current Stage 1 report.
 - [`paper/feasibility-report/`](paper/feasibility-report/) — IEEEtran LaTeX source, verified four-page PDF, and report notes.
-- [`photos/`](photos/) — Version 1 and Version 2 watch research photos and explanation.
+- [`evidence/photos/`](evidence/photos/) — Version 1 and Version 2 watch research photos and explanation.
 - [`research/`](research/) — sources, research notes, and requirement tracking.
 - [`evidence/`](evidence/) — subsystem evidence and prototype source code.
+- [`evidence/simulations/requirements/`](evidence/simulations/requirements/) — synthetic requirement checks and outputs.
 - [`evidence/source-code/`](evidence/source-code/) — preserved proof-of-concept packages.
 - [`evidence/source-code/watch/`](evidence/source-code/watch/) — index for the preserved watch prototypes.
 - [`evidence/source-code/watch/version-1-basic-wifi/`](evidence/source-code/watch/version-1-basic-wifi/) — preserved historical basic Wi-Fi scan/display source.

@@ -14,7 +14,7 @@ tests without silently redefining their evidence.
   contains its board pin and display definitions.
 - It scans nearby 2.4 GHz networks and displays SSID, RSSI, and channel results
   in automatically changing pages.
-- Version 1 documentation and photos are in [`../../../photos/`](../../../photos/).
+- Version 1 documentation and photos are in [`../../photos/`](../../photos/).
 
 ## Version 2: SquareLine/LVGL interface
 

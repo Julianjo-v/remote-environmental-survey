@@ -145,7 +145,7 @@ The following should not be assumed without a new decision and supporting tests:
   `evidence/source-code/watch/version-1-basic-wifi/pin_config.h`, and measured Wi-Fi scan/display
   evidence is incorporated into the Stage 1 report.
 - Version 2 SquareLine/LVGL source, documentation, and runtime photos are in
-  `evidence/source-code/watch/version-2-squareline-wifi/` and `photos/images/v2*`. The exact
+  `evidence/source-code/watch/version-2-squareline-wifi/` and `evidence/photos/images/v2*`. The exact
   tested source, packaged source, and reference-source hashes match, and a
   physical flash/run is evidenced.
 - A fresh isolated build of the documented Version 2 Arduino CLI package passed:
@@ -208,7 +208,7 @@ The following should not be assumed without a new decision and supporting tests:
 - The final integrated rover link, map, summary, anomaly indication,
   five-second transfer, and full integrated REQ-RS-08 build remain open.
 - 2026-11-13 — The deterministic Python package in
-  `simulations/requirements/` generated reproducible CSV, JSON, and PNG outputs
+  `evidence/simulations/requirements/` (relocated from `simulations/requirements/`) generated reproducible CSV, JSON, and PNG outputs
   for `REQ-RS-03` through `REQ-RS-05`, and all 10 unit tests passed. This is
   verified software-only evidence for the map-record schema, anomaly-threshold
   boundary, and mapping-error calculations; it is not physical rover or sensor
