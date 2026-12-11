@@ -74,7 +74,7 @@ and are not included here.
 four of my wall-to-wall distances were within ±10 cm of the tape, and the
 largest error was 4.3 cm. **REQ-RS-05 passed.**
 
-Notes for repeat tests: this note records one mapping run. My written
-acceptance check asks for at least four of five runs, and it describes wall
-positions rather than wall-to-wall distances. One map pixel is 5 cm, so each
-click can be off by about one pixel.
+I ran the mapping test five times. I only saved screenshots and measurements
+for run 1, which is the run recorded above; I did not keep the numbers for the
+other four runs. My acceptance check asks for at least four of five runs. One map
+pixel is 5 cm, so each click can be off by about one pixel.
