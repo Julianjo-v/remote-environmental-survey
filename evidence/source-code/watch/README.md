@@ -55,8 +55,9 @@ tests without silently redefining their evidence.
   photo from my phone and saw it on the watch; the [dated evidence note and
   recording](../../req-rs-06-watch-transfer/2026-12-10/README.md) document the
   subsystem result. I did not record which layout revision was flashed. The
-  latest RX2 source in this package has not been separately compiled or
-  flashed, and the full rover survey transfer remains untested.
+  latest source confines drawing and touch targets to a centered 320 × 412
+  viewport and limits images to 320 × 250 pixels. This revision has not been
+  compiled or flashed, and the full rover survey transfer remains untested.
 
 These versions are watch-subsystem evidence only. The final rover connection,
 survey-summary transfer, map display, anomaly display, five-second delivery,
