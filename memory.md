@@ -132,6 +132,13 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-11 — `REQ-RS-06` passed (my assessment). After a survey (5 marked
+  points), the Pi sent the survey map to the watch over `RoverAP` 7 times, all
+  HTTP 200; two sends timed from video took about 1.1 s and 1.0 s (limit 5 s).
+  The watch runs the new RX3 sketch (joins `RoverAP` at 10.42.0.6); the Pi hotspot
+  needed PMF turned off (Wi-Fi reason 2 before). `REQ-RS-09` still needs a
+  close-up of the summary and anomaly marker. Evidence:
+  `evidence/req-rs-06-watch-transfer/2026-12-11/README.md`.
 - 2026-12-11 — `REQ-RS-03` and `REQ-RS-04` passed (my assessment). Pi BME680 +
   Edge Impulse model with the laptop C1 map and position bridge: four located
   records (P1–P3, A1) with temperature, humidity and relative gas on the survey

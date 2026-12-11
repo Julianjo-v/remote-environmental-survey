@@ -1,6 +1,6 @@
 # Watch Source Code
 
-This directory contains four preserved watch prototypes for the required
+This directory contains five preserved watch prototypes for the required
 Waveshare ESP32-S3-Touch-AMOLED-2.06. Each version supplements the earlier
 tests without silently redefining their evidence.
 
@@ -62,3 +62,10 @@ tests without silently redefining their evidence.
 These versions are watch-subsystem evidence only. The final rover connection,
 survey-summary transfer, map display, anomaly display, five-second delivery,
 and clean one-command build of the integrated system remain unfinished.
+
+## Version 5: RX3 receiver that joins the Pi hotspot
+
+- [`version-5-watch-map-receiver-roverap/`](version-5-watch-map-receiver-roverap/README.md)
+  is RX2 changed to join the Pi hotspot `RoverAP` at power-on with the fixed address `10.42.0.6`.
+- I flashed it for the [2026-12-11 send-to-watch test](../../req-rs-06-watch-transfer/2026-12-11/README.md).
+  The repository copy has the hotspot password removed.
