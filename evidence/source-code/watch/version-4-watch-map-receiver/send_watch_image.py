@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 MAX_W = 320
-MAX_H = 330
+MAX_H = 300
 
 
 def make_wimg(path: Path) -> bytes:

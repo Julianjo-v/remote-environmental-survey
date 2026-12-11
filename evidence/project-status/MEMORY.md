@@ -65,11 +65,16 @@ always take precedence.
   does switch, superseding the initial report that it did not respond; both
   tabs had clipped headings and missing smaller text/password. A subsequent
   layout edit moved content higher and aligned the tabs. INFO remains a
-  placeholder without sensor values. This revision has not been compiled or
-  flashed. The sketch serves an image-upload page at `http://192.168.4.1`
+  placeholder without sensor values. The sketch serves an image-upload page at
+  `http://192.168.4.1`
   through its `WatchMapSetup` hotspot and keeps uploaded PNG/JPEG/WebP images
-  in PSRAM until reboot. Phone Wi-Fi connection and image transfer remain
-  untested.
+  in PSRAM until reboot. The user subsequently confirmed a successful phone
+  photo upload and image display on the physical watch and supplied a video
+  for repository evidence. They estimated 20 ms from the recording, but the
+  timing endpoints and method are unspecified; do not treat this as verified
+  transfer latency. The exact flashed layout revision is unconfirmed, and a
+  completed rover map or anomaly summary transfer has not been demonstrated
+  for REQ-RS-06/09.
 - 2026-12-10 — The GITHUB REPO agent pushed and remotely verified rover evidence
   commits `5ac31f53c5c3a964e6d0b841217d6aecfca096e2` (ESP32 Wi-Fi drive-only
   sketch and dated note), `80035d342fcf63469a646d7eca97c79b47b531e8`
