@@ -178,7 +178,12 @@ first. The prompt must start with `(gate2-venv)`.
 | Wall to wall 3 (long) | 462.3 cm | 458 cm | +4.3 cm |
 | Wall to wall 4 (short) | 306.3 cm | 304 cm | +2.3 cm |
 
-- **Result:** all within ±10 cm (max 4.3 cm), so **REQ-RS-05 passed** (my assessment, one run recorded).
+- **Result:** all within ±10 cm (max 4.3 cm).
+- **Runs 2–5:** I measured the map four more times with the tool and saved a CSV each time
+  (`req_rs_05_run2…run5_*.csv`). Largest error per run: run 2 +6.9 cm, run 3 +6.2 cm,
+  run 4 +6.5 cm, run 5 +6.3 cm. All 17 distances in the 5 runs were within ±10 cm, so
+  **REQ-RS-05 passed (5 of 5 runs)**. The map always came out a few cm bigger than the tape.
+  Note: the run 5 CSV says `4` in its run column (run number not changed before saving).
   CSV + marked map in `laptop_mapping\req_rs_05_evidence\`. Pushed as evidence to GitHub in
   `evidence/req-rs-05-lidar-mapping/2026-12-10/`.
 
@@ -187,7 +192,7 @@ first. The prompt must start with `(gate2-venv)`.
 ## Still to do
 - [x] 4d LiDAR scan-only
 - [ ] 4d LiDAR growing map on the Pi (optional now; laptop map used instead)
-- [x] Laptop growing map saved + REQ-RS-05 measured (run 1)
+- [x] Laptop growing map saved + REQ-RS-05 measured (5 runs, all pass)
 - [ ] Repeat stimulus test 3–5× and record clean vs stimulus scores
 - [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
 - [ ] Stage 6 hotspot, Stage 7 services, Stage 8 laptop dashboard

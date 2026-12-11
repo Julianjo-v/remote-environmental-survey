@@ -1,0 +1,5 @@
+run,map_file,resolution_m_per_px,number,what,map_cm,tape_cm,error_cm,within_limit,limit_cm,ax_px,ay_px,bx_px,by_px
+3,room_map_20261210_230453.pgm,0.05,1,wall to wall 1,459.3,453.3,6.0,true,10,36.2,11.7,22.4,102.5
+3,room_map_20261210_230453.pgm,0.05,2,wall to wall 2,454.6,450.6,4.0,true,10,51.6,13.8,38.5,103.8
+3,room_map_20261210_230453.pgm,0.05,3,wall to wall 3,307.5,301.3,6.2,true,10,19.0,35.5,80.1,43.0
+3,room_map_20261210_230453.pgm,0.05,4,wall to wall 4,299.6,294.7,4.9,true,10,14.9,75.1,74.3,83.5
