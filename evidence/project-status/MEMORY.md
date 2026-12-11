@@ -126,8 +126,17 @@ always take precedence.
 - 2026-12-06 — A standalone BME680 data-collection sketch is at
   `SEM 5 PROJECT/bme680_discord_logger/`. It was compiled for ESP32 core 3.3.6
   and is designed to sample every 10 seconds and send hourly CSV attachments to
-  Discord for later Edge Impulse work. On-device logging, webhook delivery, and
-  anomaly-model training remain unverified.
+  Discord for later Edge Impulse work. On-device logging and webhook delivery
+  remain unverified.
+- 2026-12-10 — Supplied Edge Impulse screenshots show a gas-resistance-only
+  anomaly-model training workflow: dataset duration 58h44m37s with a 79/21
+  train/test split; training subset 46h32m51s, 16,558 ROOM windows; 60 s
+  windows with 10 s stride; Flatten standard-deviation, skewness, and kurtosis
+  features; and a four-cluster GMM. Synthetic JSON with artificial gas drops
+  produced pasted anomaly-score peaks of 527.66 and 740.35. This supports a
+  software training/response proof of concept, not physical location-tagged
+  readings, the exact baseline-100 threshold test (124 versus 125), or Pi
+  inference execution for REQ-RS-03/04.
 - 2026-12-04 — In a user-reported FPV prototype test, the Raspberry Pi Zero 2 W
   streamed CSI-camera video to an iPhone over its direct `PiCameraTest` Wi-Fi
   hotspot. Short-range viewing had no noticeable stutters and a prior typical
@@ -156,6 +165,24 @@ always take precedence.
   and dated notes. The recordings were not visually reviewed, and the evidence
   does not close `REQ-RS-02`.
 
+- 2026-12-10 — The user clarified that the Pi Zero 2 W + RPLIDAR C1 unit is a
+  separate handheld system (carried while walking; no wheel odometry needed).
+  The Pi should map, run the gas model inference and FPV, and send the output
+  to the laptop over Wi-Fi via a dashboard. The ESP32 rover is driven separately.
+- 2026-12-10 — PLANNED, not run on the Pi: the laptop joins the Pi hotspot
+  `RoverAP` (Pi 10.42.0.1; watch reserved 10.42.0.6) and opens
+  `http://10.42.0.1`. Pi services: laptop dashboard :80, FPV :8000,
+  `gate2_pi.py` :8080, C1 live map :8081 (only during a survey). ROS 2 Jazzy is
+  judged unrealistic on 32-bit Pi OS with 512 MB; the plan uses the existing
+  `c1_pi_mapper.py` (BreezySLAM scan matching). Estimated RAM use is 250–340 MB
+  of 512 (estimate, not measured).
+- 2026-12-10 — Desk simulation only (Linux PC, no Pi, no sensors, fake mapper,
+  demo data): the planned `--slam-start`/`--map-save` wiring produced
+  `survey_map.yaml` and a 320×330 `watch_map.png` with posed points. The
+  laptop dashboard showed the live map, gas panel, survey buttons, and run .zip
+  download without script errors. The camera panel was not tested. This is
+  simulated data, not project evidence.
+
 ## Documents made so far
 
 - 2026-10-23 — `C:\Users\Admin\Downloads\project_idea_form (3).pdf` is the
@@ -169,6 +196,24 @@ always take precedence.
   needs, scope, system context, watch constraints, custom hardware, requirements
   `REQ-RS-01` through `REQ-RS-08`, risks, the PoC plan, assumptions, and AI-use
   disclosure.
+- 2026-12-10 — `SEM 5 PROJECT\pi_zero2w_integration\` (new, untested on
+  hardware): `INTEGRATION_PLAN.md`, `rover.env`, `setup/01_install.sh`,
+  `setup/02_hotspot.sh`, `setup/03_install_services.sh`, systemd units
+  (`rover.target`, `rover-fpv`, `rover-dashboard`, `rover-portal` = laptop
+  dashboard, `rover-webrtc`), `dashboard/laptop_dashboard.py`,
+  `fpv/fpv_stream_hw.py` (hardware MJPEG option), `save_c1_map.sh`. Optional
+  and unused for the handheld setup: `portal/portal.py` and
+  `rover_drive_pi_hotspot.ino` (not compiled). Existing files were not modified.
+- 2026-12-10 — `SEM 5 PROJECT\pi_zero2w_integration\STEP_BY_STEP_GUIDE.md`
+  (new): one stage-by-stage guide (wiring, copy, install, test camera / BME680
+  / Edge Impulse model / C1 alone, settings, hotspot, services, laptop
+  dashboard, combined load test, optional watch). Not yet followed on the Pi.
+- 2026-12-10 — The user re-sent the BME680 Edge Impulse model. It is byte-identical
+  to the earlier `johny-projext-linux-armv7-v1-impulse-#1.eim` (SHA-256
+  `feddf3c9…37d21014`, 10,671,552 bytes, ELF 32-bit ARM armhf). Its strings show
+  project "JOHNY PROJEXT", input axis `gas_ohms`, and a GMM anomaly block. A copy is
+  stored as `SEM 5 PROJECT\pi_zero2w_integration\model\gas_model_armv7.eim`,
+  and the guide and rover.env now point there. The model has still not been run on the Pi.
 
 ## Reusable workspace knowledge
 
