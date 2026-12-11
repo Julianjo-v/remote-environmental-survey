@@ -13,19 +13,31 @@
 // The watch receives/display images; it does not run mapping or gas inference.
 namespace {
 constexpr uint16_t MAX_W = 320;
-constexpr uint16_t MAX_H = 330;
+constexpr uint16_t MAX_H = 250;
 constexpr size_t MAX_PACKET = 8 + size_t(MAX_W) * MAX_H * 2;
 constexpr uint8_t IMAGE_SLOTS = 4;
 constexpr char AP_NAME[] = "WatchMapSetup";
-// Keep all text inside this safe content region. The bottom tab bar is
-// reserved separately so its labels and touch targets remain aligned.
-constexpr int16_t HEADER_Y = 8;
-constexpr int16_t STATUS_Y = 32;
-constexpr int16_t DIVIDER_Y = 50;
-constexpr int16_t CONTENT_TOP = 60;
-constexpr int16_t TAB_TOP = LCD_HEIGHT - 70;
-constexpr int16_t TAB_BOTTOM = LCD_HEIGHT;
-constexpr int16_t TAB_LABEL_Y = TAB_TOP + 18;
+// Centered 320x412 safe viewport; the 45-pixel perimeter stays black.
+constexpr int16_t SAFE_X = 45;
+constexpr int16_t SAFE_Y = 45;
+constexpr int16_t SAFE_W = 320;
+constexpr int16_t SAFE_H = 412;
+constexpr int16_t SAFE_RIGHT = SAFE_X + SAFE_W;
+constexpr int16_t SAFE_BOTTOM = SAFE_Y + SAFE_H;
+constexpr size_t SAFE_PIXELS = size_t(SAFE_W) * SAFE_H;
+constexpr size_t TOTAL_PIXELS = size_t(LCD_WIDTH) * LCD_HEIGHT;
+constexpr size_t RING_PIXELS = TOTAL_PIXELS - SAFE_PIXELS;
+static_assert(SAFE_PIXELS == 131840, "Unexpected safe viewport pixel count");
+static_assert(TOTAL_PIXELS == 205820, "Unexpected display pixel count");
+static_assert(RING_PIXELS == 73980, "Unexpected outer ring pixel count");
+constexpr int16_t HEADER_X = SAFE_X + 8;
+constexpr int16_t HEADER_Y = SAFE_Y + 8;
+constexpr int16_t STATUS_Y = SAFE_Y + 36;
+constexpr int16_t DIVIDER_Y = SAFE_Y + 66;
+constexpr int16_t CONTENT_TOP = SAFE_Y + 78;
+constexpr int16_t TAB_TOP = SAFE_BOTTOM - 48;
+constexpr int16_t TAB_BOTTOM = SAFE_BOTTOM;
+constexpr int16_t TAB_LABEL_Y = TAB_TOP + 12;
 
 Arduino_DataBus *bus = new Arduino_ESP32QSPI(
     LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
@@ -80,7 +92,7 @@ document.getElementById('send').onclick=async()=>{
   const f=file.files[0];
   if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Use PNG, JPEG, or WebP.');
   const bitmap=await createImageBitmap(f);
-  const scale=Math.min(1,320/bitmap.width,330/bitmap.height);
+  const scale=Math.min(1,320/bitmap.width,250/bitmap.height);
   const w=Math.max(1,Math.floor(bitmap.width*scale)),h=Math.max(1,Math.floor(bitmap.height*scale));
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -129,44 +141,51 @@ void printAt(int16_t x, int16_t y, const String &s, uint16_t color = 0xffff,
 
 String connectionStatus() {
   if (WiFi.status() == WL_CONNECTED)
-    return "Pi Wi-Fi IP: " + WiFi.localIP().toString();
+    return "Pi IP: " + WiFi.localIP().toString();
   return "Setup IP: " + WiFi.softAPIP().toString();
 }
 
 void drawScreen() {
   gfx->fillScreen(0x0000);  // AMOLED black, no animation.
-  printAt(14, HEADER_Y, tab == Tab::Map ? "MAP / IMAGE" : "INFORMATION", 0x07ff, 2);
-  printAt(14, STATUS_Y, connectionStatus(), 0xffff, 1);
-  gfx->drawFastHLine(0, DIVIDER_Y, LCD_WIDTH, 0x4208);
+  // Large inset keeps the title clear of the rounded display corners.
+  printAt(HEADER_X, HEADER_Y, tab == Tab::Map ? "MAP RX2" : "INFORMATION", 0x07ff, 2);
+  printAt(HEADER_X, STATUS_Y, connectionStatus(), 0xffff, 2);
+  gfx->drawFastHLine(SAFE_X, DIVIDER_Y, SAFE_W, 0x4208);
   if (tab == Tab::Map) {
     if (imageCount > 0 && validImage(images[selected], imageLengths[selected])) {
       const uint16_t w = le16(images[selected] + 4), h = le16(images[selected] + 6);
-      gfx->draw16bitRGBBitmap((LCD_WIDTH - w) / 2, CONTENT_TOP + (330 - h) / 2,
+      gfx->draw16bitRGBBitmap(SAFE_X + (SAFE_W - w) / 2,
+                              CONTENT_TOP + (TAB_TOP - CONTENT_TOP - 32 - h) / 2,
                               reinterpret_cast<uint16_t *>(images[selected] + 8), w, h);
-      printAt(22, TAB_TOP - 36, "Image " + String(selected + 1) + " / " + String(imageCount), 0xffff, 1);
-      if (imageCount > 1) printAt(225, TAB_TOP - 36, "<   > select", 0xffff, 1);
+      printAt(HEADER_X, TAB_TOP - 28, "Image " + String(selected + 1) + " / " + String(imageCount), 0xffff, 2);
+      if (imageCount > 1) printAt(HEADER_X, TAB_TOP - 14, "Tap sides to select", 0xffff, 1);
     } else {
-      printAt(18, CONTENT_TOP + 48, "No map image yet", 0xffff, 2);
-      printAt(18, CONTENT_TOP + 104, "Wi-Fi: " + String(AP_NAME), 0xffff, 1);
-      printAt(18, CONTENT_TOP + 128, "Pass: " + apPassword, 0xffff, 1);
-      printAt(18, CONTENT_TOP + 152, "Open 192.168.4.1", 0xffff, 1);
+      printAt(HEADER_X, CONTENT_TOP, "No map image yet", 0xffff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 32, "JOIN WI-FI:", 0xffff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 60, AP_NAME, 0x07ff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 96, "PASSWORD:", 0xffff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 124, apPassword, 0x07ff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 160, "OPEN BROWSER:", 0xffff, 2);
+      printAt(HEADER_X, CONTENT_TOP + 188, "192.168.4.1", 0x07ff, 2);
     }
   } else {
-    printAt(18, CONTENT_TOP + 10, "Survey information", 0xffff, 2);
-    printAt(18, CONTENT_TOP + 48, "Coming later", 0x7bef, 2);
-    printAt(18, CONTENT_TOP + 94, "No sensor values yet", 0xffff, 1);
-    printAt(18, CONTENT_TOP + 144, "Setup Wi-Fi: " + String(AP_NAME), 0xffff, 1);
-    printAt(18, CONTENT_TOP + 168, "Password:", 0xffff, 1);
-    printAt(18, CONTENT_TOP + 192, apPassword, 0xffff, 1);
-    printAt(18, CONTENT_TOP + 216, "Browser: 192.168.4.1/wifi", 0xffff, 1);
+    printAt(HEADER_X, CONTENT_TOP, "Survey info", 0xffff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 30, "Coming later", 0x7bef, 2);
+    printAt(HEADER_X, CONTENT_TOP + 62, "No sensor values yet", 0xffff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 98, "SETUP WI-FI:", 0xffff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 126, AP_NAME, 0x07ff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 162, "PASSWORD:", 0xffff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 190, apPassword, 0x07ff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 226, "BROWSER:", 0xffff, 2);
+    printAt(HEADER_X, CONTENT_TOP + 254, "192.168.4.1/wifi", 0x07ff, 2);
   }
-  gfx->drawFastHLine(0, TAB_TOP, LCD_WIDTH, 0x4208);
-  gfx->fillRect(0, TAB_TOP + 2, LCD_WIDTH / 2, TAB_BOTTOM - TAB_TOP - 2,
+  gfx->drawFastHLine(SAFE_X, TAB_TOP, SAFE_W, 0x4208);
+  gfx->fillRect(SAFE_X, TAB_TOP + 2, SAFE_W / 2, TAB_BOTTOM - TAB_TOP - 2,
                 tab == Tab::Map ? 0x03ef : 0x2104);
-  gfx->fillRect(LCD_WIDTH / 2, TAB_TOP + 2, LCD_WIDTH / 2, TAB_BOTTOM - TAB_TOP - 2,
+  gfx->fillRect(SAFE_X + SAFE_W / 2, TAB_TOP + 2, SAFE_W / 2, TAB_BOTTOM - TAB_TOP - 2,
                 tab == Tab::Info ? 0x03ef : 0x2104);
-  printAt(LCD_WIDTH / 4 - 24, TAB_LABEL_Y, "MAP", 0xffff, 2);
-  printAt((3 * LCD_WIDTH) / 4 - 28, TAB_LABEL_Y, "INFO", 0xffff, 2);
+  printAt(SAFE_X + SAFE_W / 4 - 18, TAB_LABEL_Y, "MAP", 0xffff, 2);
+  printAt(SAFE_X + (3 * SAFE_W) / 4 - 24, TAB_LABEL_Y, "INFO", 0xffff, 2);
   redraw = false;
 }
 
@@ -178,12 +197,12 @@ void serviceTouch() {
       touch->Arduino_IIC_Touch::Value_Information::TOUCH_COORDINATE_X);
   const int y = touch->IIC_Read_Device_Value(
       touch->Arduino_IIC_Touch::Value_Information::TOUCH_COORDINATE_Y);
-  if (x < 0 || x >= LCD_WIDTH || y < 0 || y >= LCD_HEIGHT) return;
+  if (x < SAFE_X || x >= SAFE_RIGHT || y < SAFE_Y || y >= SAFE_BOTTOM) return;
   if (y >= TAB_TOP) {
-    const Tab wanted = x < LCD_WIDTH / 2 ? Tab::Map : Tab::Info;
+    const Tab wanted = x < SAFE_X + SAFE_W / 2 ? Tab::Map : Tab::Info;
     if (wanted != tab) { tab = wanted; redraw = true; }
   } else if (tab == Tab::Map && y >= TAB_TOP - 44 && y < TAB_TOP && imageCount > 1) {
-    if (x < LCD_WIDTH / 2) selected = (selected + imageCount - 1) % imageCount;
+    if (x < SAFE_X + SAFE_W / 2) selected = (selected + imageCount - 1) % imageCount;
     else selected = (selected + 1) % imageCount;
     redraw = true;
   }
@@ -296,6 +315,12 @@ void startSetupAp() {
     apPassword = generated;
     prefs.putString("ap-pass", apPassword);
   }
+  Serial.println("Watch map receiver RX2");
+  Serial.print("Setup Wi-Fi: ");
+  Serial.println(AP_NAME);
+  Serial.print("Setup password: ");
+  Serial.println(apPassword);
+  Serial.println("Upload page: http://192.168.4.1");
   WiFi.softAP(AP_NAME, apPassword.c_str());
 }
 }  // namespace

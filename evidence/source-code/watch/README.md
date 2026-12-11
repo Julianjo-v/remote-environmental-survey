@@ -51,9 +51,13 @@ tests without silently redefining their evidence.
   a placeholder for later sensor and survey data.
 - I flashed an earlier layout on 2026-12-10 and saw `No map image yet` on the
   MAP screen. A later photo confirmed INFO did switch; both tabs had clipped
-  headings and missing smaller text/password. The current layout revision has
-  not been compiled or flashed; phone connection and image upload with it are
-  still untested. See the version note for setup and current evidence limits.
+  headings and missing smaller text/password. I subsequently uploaded a new
+  photo from my phone and saw it on the watch; the [dated evidence note and
+  recording](../../req-rs-06-watch-transfer/2026-12-10/README.md) document the
+  subsystem result. I did not record which layout revision was flashed. The
+  latest source confines drawing and touch targets to a centered 320 × 412
+  viewport and limits images to 320 × 250 pixels. This revision has not been
+  compiled or flashed, and the full rover survey transfer remains untested.
 
 These versions are watch-subsystem evidence only. The final rover connection,
 survey-summary transfer, map display, anomaly display, five-second delivery,

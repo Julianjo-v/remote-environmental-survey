@@ -2,7 +2,10 @@
 
 This is a standalone, no-SquareLine sketch for the exact Waveshare
 ESP32-S3-Touch-AMOLED-2.06. It shows a **MAP** tab for an uploaded image and an
-**INFO** tab that currently says no sensor values are available. Touch the
+**INFO** tab that currently says no sensor values are available. The current
+sketch confines text, images, tab graphics, and tab touch regions to a centered
+320 × 412 pixel viewport with a 45-pixel black margin. That uses 131,840 of
+205,820 display pixels and leaves 73,980 pixels in the outer ring. Touch the
 bottom tabs to switch immediately; no transition animation is used. It keeps
 up to four images in PSRAM and lets you select them by tapping left/right below
 the image or at `/images` in a browser. Images disappear after a reboot; this
@@ -22,25 +25,32 @@ prototype does not write to the SD card.
 I flashed the earlier local layout to the Waveshare watch. The MAP screen
 showed `No map image yet`. A later photo confirmed that INFO did switch, but
 both tabs had clipped headings and missing smaller text/password. The layout
-edit in this repository moves content higher and aligns the tabs. I have not
-yet flashed or compiled this revision, joined its Wi-Fi from my phone, or
-uploaded an image with it. These observations do not demonstrate image
-transfer or completed survey display.
+earlier RX2 edit moved content higher and aligned the tabs. The current safe
+viewport revision confines the interface to 320 × 412 pixels; it has not yet
+been flashed or physically checked. The RX2 source also makes the setup
+credentials available over Serial Monitor at
+115200 baud. I later uploaded a new photo from my phone and saw it on the
+watch; the [dated recording and assessment](../../../req-rs-06-watch-transfer/2026-12-10/README.md)
+document that test. I did not record which layout revision was flashed for the
+upload. This safe viewport revision has not been compiled or flashed. A
+completed rover survey display remains untested.
 
-The files here are copies of the local `SEM 5 PROJECT/watch_map_receiver/`
-prototype. The upload steps below describe the intended workflow; they are
-not a record that I completed those steps with this version.
+The sketch, pin header, and Python sender are copies of the local
+`SEM 5 PROJECT/watch_map_receiver/` prototype. The browser and Python sender
+both cap images at 320 × 250 pixels to fit the current viewport. The upload
+steps below describe the available
+workflow, and the recording does not establish which steps were used.
 
 ## Upload from phone or laptop
 
 1. On the watch, find the `WatchMapSetup` Wi-Fi password on the MAP screen when
    empty, or under **Password** on the INFO tab. It is generated on first boot
-   and saved on the watch; no private password is in this source code. Both
-   screens place the password in the upper content area, above the bottom tabs.
+   and saved on the watch; no private password is in this source code. The RX2
+   sketch also prints `Setup password` to Serial Monitor at 115200 baud.
 2. Join `WatchMapSetup` from your phone or laptop. Open
    `http://192.168.4.1` in a browser. Local Wi-Fi works without Internet.
 3. Choose a PNG, JPEG, or WebP. The page resizes/converts it to a maximum
-   320 × 330 RGB565 image and uploads it. The watch switches to MAP.
+   320 × 250 RGB565 image and uploads it. The watch switches to MAP.
 4. The laptop can also send a file from a terminal:
 
    ```powershell
@@ -68,7 +78,7 @@ not a record that I completed those steps with this version.
 
 Wire format: multipart `POST /upload`, form field `image`; payload is four
 bytes `WIMG`, little-endian 16-bit width and height, then row-major little-endian
-RGB565 pixels. Maximum dimensions 320 × 330. The endpoint returns 200 when
+RGB565 pixels. Maximum dimensions 320 × 250. The endpoint returns 200 when
 accepted or 400 if invalid/PSRAM unavailable.
 
 This code is a watch transport and display prototype only. The Pi-side live
