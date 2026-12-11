@@ -132,6 +132,12 @@ The following should not be assumed without a new decision and supporting tests:
 
 ## Evidence Status
 
+- 2026-12-10 — `REQ-RS-05` passed (my assessment). I saved a laptop SLAM map
+  (`room_map_20261210_230453`, RPLIDAR C1 + RF2O + SLAM Toolbox in WSL 2 ROS 2
+  Jazzy, 0.05 m per pixel) and compared four wall-to-wall distances with a tape
+  measure: errors +3.0, +1.3, +4.3 and +2.3 cm, all within ±10 cm. One run is
+  recorded. Evidence:
+  `evidence/req-rs-05-lidar-mapping/2026-12-10/README.md`.
 - 2026-12-08 — The user reported walking with the RPLIDAR C1 while a ROS 2
   mapping pipeline ran on the WSL laptop. An RViz screenshot shows a
   house-like occupancy map with `Map` enabled, fixed frame `map`, and global
