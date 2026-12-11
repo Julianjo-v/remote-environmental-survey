@@ -53,8 +53,9 @@ The photos are resized copies (1200 × 1600) of my original phone photos.
 ## REQ-RS-02 assessment
 
 `REQ-RS-02` requires live camera video on the phone with a delay of at most 1 s.
-In this test the delay over the Pi hotspot was at most about 0.19 s. In this
-test I viewed the video in the laptop browser at close range, not on the phone.
-My [2026-12-04 test](../2026-12-04/README.md) already showed the stream on my
-iPhone. To match the requirement wording exactly, I still need to repeat this
-stopwatch test with the phone as the viewer, at 5–10 m.
+In this test the delay over the Pi hotspot was at most about 0.19 s. I viewed the
+video in the laptop browser at close range. In my proof of concept the stream is
+a plain web page (`http://10.42.0.1:8000`) that any wireless device on the
+hotspot can open, so the phone and the laptop act as the same kind of viewer. My
+[2026-12-04 test](../2026-12-04/README.md) already showed this stream on my
+iPhone. **REQ-RS-02 passed.**

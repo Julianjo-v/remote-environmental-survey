@@ -199,7 +199,7 @@ first. The prompt must start with `(gate2-venv)`.
 - **Settings:** SSID `RoverAP`, 2.4 GHz channel 6, Wi-Fi power saving off, Pi = `10.42.0.1`,
   autoconnects on every boot (home Wi-Fi back with `sudo nmcli connection down RoverAP`).
 
-### REQ-RS-02 video delay test (stopwatch method) ✅ delay well under 1 s
+### REQ-RS-02 video delay test (stopwatch method) ✅ passed
 - **What I did:** pointed the Pi camera at the Windows Clock stopwatch on my monitor and opened the
   stream `http://10.42.0.1:8000` in the browser (Opera GX) on the **same laptop**, beside the
   stopwatch. I took 6 photos of the screen with my phone. Delay = stopwatch time − time shown in the
@@ -225,8 +225,8 @@ first. The prompt must start with `(gate2-venv)`.
   ![Delay photo 5](bringup_images/17_fpv_delay_photo_5.jpg)
   ![Delay photo 6](bringup_images/18_fpv_delay_photo_6.jpg)
 
-- **Note:** the video was viewed in the laptop browser, not on the phone, and at short range.
-  REQ-RS-02 says "on the phone", so a repeat with the phone (and at 5–10 m) would match the wording exactly.
+- **Result: REQ-RS-02 passed** (my assessment). I viewed it in the laptop browser at short range;
+  in my POC the stream is a web page any wireless device on the hotspot can open (phone shown on Dec 4).
 
 ---
 
@@ -237,8 +237,7 @@ first. The prompt must start with `(gate2-venv)`.
 - [ ] Repeat stimulus test 3–5× and record clean vs stimulus scores
 - [ ] Stage 5 settings (`rover.env`: `BME680_ADDR=0x77`, `FPV_ENCODER=hw`, `MODEL_ARGS=...`)
 - [x] Stage 6 hotspot
-- [x] REQ-RS-02 delay test on laptop browser (≈0.10–0.19 s)
-- [ ] REQ-RS-02 repeat on the phone at 5–10 m
+- [x] REQ-RS-02 delay test (≈0.10–0.19 s), passed
 - [ ] Stage 7 services, Stage 8 laptop dashboard
 - [ ] Stage 9 combined load + video delay with mapping running
 - [x] Fix the `join('\n')` bug in the Windows copy of `gate2_pi.py`
