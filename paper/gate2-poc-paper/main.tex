@@ -95,7 +95,14 @@ Fig.~\ref{fig:block} places each tested part in the system. The Gate~1 report pr
 
 \textbf{Watch.} The watch joins \texttt{RoverAP} at \texttt{10.42.0.6}. The Pi shrinks the survey map to $320 \times 250$ pixels and sends it by HTTP when the operator presses \emph{Send to watch}.
 
-\textbf{Rover.} An ESP32 drives two N20 motors from phone commands over its own Wi-Fi page and stops the motors after \SI{400}{ms} without a command.
+\textbf{Rover.} Fig.~\ref{fig:rover} shows the hardware. An ESP32 drives two N20 motors from phone commands over its own Wi-Fi page and stops the motors after \SI{400}{ms} without a command.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{figures/rover-tower.jpg}
+\caption{Prototype used for T1 to T5: (1) RPLIDAR C1 at the laptop, (2) sensor tower with the Pi Zero 2 W and BME680, (3) red ESP32 rover carrying the tower.}
+\label{fig:rover}
+\end{figure}
 
 \textbf{Budgets and interfaces.} No interface control document (ICD) was frozen at Gate~1 \cite{gate1}, so the context-diagram labels A1 to A4 serve as interface IDs. Power, mass and Pi load were not measured. Running SLAM on the laptop keeps it off the Pi, which has \SI{512}{MB} of RAM.
 
@@ -193,7 +200,14 @@ Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ \\
 \label{fig:survey}
 \end{figure}
 
-\textbf{T4.} All 17 wall distances were within $\pm$\SI{10}{cm}. The worst error per run was 4.3, 6.9, 6.2, 6.5 and \SI{6.3}{cm}, so $\bar{w} = \SI{6.0 \pm 1.0}{cm}$, a 40\,\% margin from the mean and 31\,\% on the worst run. Fig.~\ref{fig:errors} plots every error; all are positive (\SI{+1.3}{cm} to \SI{+6.9}{cm}). Five of five runs passed, against four required. \emph{Verdict: conditional pass} (see Section~\ref{sec:limits}).
+\textbf{T4.} All 17 wall distances were within $\pm$\SI{10}{cm}. The worst error per run was 4.3, 6.9, 6.2, 6.5 and \SI{6.3}{cm}, so $\bar{w} = \SI{6.0 \pm 1.0}{cm}$, a 40\,\% margin from the mean and 31\,\% on the worst run. Fig.~\ref{fig:mapmeas} shows the saved map with the four run-1 lines, and Fig.~\ref{fig:errors} plots every error; all are positive (\SI{+1.3}{cm} to \SI{+6.9}{cm}). Five of five runs passed, against four required. \emph{Verdict: conditional pass} (see Section~\ref{sec:limits}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\columnwidth]{figures/run1-marked-map.png}
+\caption{Saved map with the four run-1 wall-to-wall lines; each mapped distance is within 4.3~cm of the tape (T4).}
+\label{fig:mapmeas}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -221,9 +235,16 @@ Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ \\
 \label{fig:errors}
 \end{figure}
 
-\textbf{T1.} The rover travelled \SI{6.55}{m} (258~in) from phone commands with the operator outside the room, 228\,\% above the \SI{2}{m} threshold. REQ-RS-01 is a demonstration requirement, passed by one completed path \cite{proposal}. \emph{Verdict: pass.}
+\textbf{T1.} The rover of Fig.~\ref{fig:rover} travelled \SI{6.55}{m} (258~in) from phone commands with the operator outside the room, 228\,\% above the \SI{2}{m} threshold. REQ-RS-01 is a demonstration requirement, passed by one completed path \cite{proposal}. \emph{Verdict: pass.}
 
-\textbf{T5.} All seven sends returned HTTP 200. The two timed sends took about \SI{1.1}{s} and \SI{1.0}{s} ($\pm$\SI{0.1}{s} from the video), a 78\,\% margin on the slower send. A close-up from session~3 shows the map with ``P1: 26.1\,\si{\celsius}, 39\,\%, G~86'' and ``A1: 26.1\,\si{\celsius}, 39\,\%, G~239~!'' in red. \emph{Verdict: pass.}
+\textbf{T5.} All seven sends returned HTTP 200. The two timed sends took about \SI{1.1}{s} and \SI{1.0}{s} ($\pm$\SI{0.1}{s} from the video), a 78\,\% margin on the slower send. The close-up in Fig.~\ref{fig:watch} shows the session~3 map on the watch with ``P1: 26.1\,\si{\celsius}, 39\,\%, G~86'' and ``A1: 26.1\,\si{\celsius}, 39\,\%, G~239~!'' in red. \emph{Verdict: pass.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\columnwidth]{figures/watch-closeup.jpg}
+\caption{The watch (front) shows the same survey map as the Pi page (back), with P1 and the red anomaly A1 ($G = 239$), meeting T5.}
+\label{fig:watch}
+\end{figure}
 
 % ---------------------------------------------------------------- Discussion
 \section{Discussion}\label{sec:disc}
