@@ -1,0 +1,299 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\sisetup{detect-all, separate-uncertainty=true}
+
+\begin{document}
+
+\title{Proof of Concept: Remotely Sensing and Mapping Relative Gas Anomalies in an Unseen Room}
+
+\author{\IEEEauthorblockN{Julian Joseph Amaro}
+\IEEEauthorblockA{Project I (247-519-VA), Vanier College, Montreal, QC, Canada\\
+Gate 2 report, December 15, 2026. Baseline: repository commit \texttt{2c95f28}}}
+
+\maketitle
+
+% ---------------------------------------------------------------- Abstract
+\begin{abstract}
+This paper tests one proof-of-concept (PoC) question: can a remotely controlled robotic vehicle sense gas profiles to identify and map environmental hazards? The proposal limits gas sensing to relative air-change anomalies, so we tested that form of the question against five thresholds fixed before testing, covering driving, anomaly flagging at 125\,\% of baseline, located readings, wall accuracy and watch delivery. A Raspberry Pi Zero 2 W with a BME680 sensor and an Edge Impulse anomaly model tagged readings with positions from a laptop LiDAR map. The five flagged anomaly events reached a relative gas index of \num{190.7 \pm 62.4} (weakest 135.9, 8.7\,\% above the flag), while four clean-air readings stayed at 86 to 95. Mapped walls were within \SI{6.9}{cm} of tape values, the rover drove \SI{6.55}{m} from outside the room, and the watch showed the map in about \SI{1}{s}. The sensor tower rode on the remotely driven rover, but the LiDAR was carried by hand, and no gas was identified. The verdict is a conditional pass for detecting and mapping relative anomalies; identifying specific gases is not supported. We recommend that Gate 2 integrate with conditions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+gas sensing, BME680, anomaly detection, LiDAR SLAM, remote survey, proof of concept
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------- Introduction
+\section{Introduction and PoC Question}
+
+The project proposal of October 16, 2026 \cite{proposal} defines a remotely operated survey system for one unfamiliar enclosed room. Its objective is to produce, in a single survey run, a 2D map of the room that shows at least three measurement locations with temperature, humidity and relative gas readings, without the operator entering the room. The Waveshare ESP32-S3-Touch-AMOLED-2.06 watch \cite{waveshare} shows the map. The proposal places gas-species identification, source location and safety certification out of scope; a gas reading is a relative indicator only. This is an individual project; every measurement is the author's own.
+
+The Gate~1 Concept and Feasibility Report of November 20, 2026 \cite{gate1} kept the proposal as the frozen baseline, added REQ-RS-09 (watch display) and REQ-RS-10 (custom PCB), and recommended proceeding with conditions. No instructor decision was recorded at Gate~1 because the instructor was on medical leave during that period, so the project proceeded on the report's own recommendation. The report listed the open acceptance tests as its conditions; Table~\ref{tab:status} in Section~\ref{sec:conclusion} shows how each closed.
+
+\textbf{PoC question.} ``Can a remotely controlled robotic vehicle be used to sense specific gas profiles to identify and map environmental hazards?'' It needs every core domain: if driving, sensing, mapping, tagging or delivery fails, the system cannot show where the air changed. It was chosen from the Gate~1 risk register, where R1 (wall error, $P = 12$) and R2 (gas baseline drift or slow response, $P = 9$) are the sensing and mapping risks \cite{gate1}. The matching rows in the project failure mode and effects analysis (FMEA) are F1 (wall error), F10 (gas baseline drift) and F11 (anomaly model mismatch) \cite{fmea}. That FMEA is built from the December 10--11 bring-up log and test records, and its ratings are estimates.
+
+\textbf{Thresholds.} The phrase ``identify specific gas profiles'' goes beyond the frozen scope, so the testable form of the question is: can the system detect a relative gas anomaly and place it on a correct map that reaches the watch? Table~\ref{tab:thr} lists the five thresholds, T1 to T5, taken from requirements fixed before any test in the proposal \cite{proposal}, dated October 16, 2026 in logbook entry L-01, and the Gate~1 report \cite{gate1}. The PoC passes when all five pass.
+
+\begin{table}[t]
+\caption{Thresholds fixed before testing; the PoC needs all five}
+\label{tab:thr}
+\centering\scriptsize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.50\columnwidth}@{}}
+\toprule
+ID & Requirement & Pass if \\
+\midrule
+T1 & REQ-RS-01 remote drive & path $\ge$ \SI{2}{m}, operator outside the room \\
+T2 & REQ-RS-04 anomaly flag & flag at $G \ge 125$ (baseline 100); 124 not flagged \\
+T3 & REQ-RS-03 located records & $\ge 3$ map records with $T$, RH and gas \\
+T4 & REQ-RS-05 wall accuracy & all $|e| \le \SI{10}{cm}$ in $\ge 4$ of 5 runs \\
+T5 & REQ-RS-06, REQ-RS-09 watch & map, summary and anomaly on watch within \SI{5}{s} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Deviations.} (1)~Mapping moved from rover odometry to a handheld RPLIDAR C1 with SLAM on a laptop, after the Pi mapper drew false walls \cite{bringup}. This was logged as an Engineering Change Order (ECO) in the author's logbook but never approved, because the instructor was on medical leave. (2)~During the surveys the sensor tower (Pi, camera and BME680) was mounted on the rover, which was driven from the phone with the operator outside the room. The C1 LiDAR was carried by hand beside it with the laptop, because the Pi Zero 2 W could not also run SLAM. (3)~The prototype uses the BME680, not the BME688 named in the Gate~1 report. (4)~Wall accuracy was measured with 17 wall-to-wall distances instead of eight points per run.
+
+Sections~\ref{sec:proto} to \ref{sec:conclusion} give the prototype, method, results, discussion, limits and recommendation.
+
+% ---------------------------------------------------------------- Prototype
+\section{Prototype and Architecture}\label{sec:proto}
+
+Fig.~\ref{fig:block} places each tested part in the system. The Gate~1 report provisionally chose Concept~B, which separates motor control from video, mapping and survey transfer \cite{gate1}. The prototype keeps that split. All parts share one \SI{2.4}{GHz} hotspot, \texttt{RoverAP}, run by the Pi at \texttt{10.42.0.1}.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw, rounded corners=1pt, align=center, minimum height=7mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}}]
+\node[box] (c1) at (0,2.2) {RPLIDAR C1\\(handheld)};
+\node[box] (laptop) at (4.2,2.2) {Laptop, ROS~2:\\RF2O + SLAM Toolbox};
+\node[box] (pi) at (4.2,0.5) {Pi Zero 2 W: BME680,\\EI model, survey, camera};
+\node[box] (watch) at (7.3,0.5) {Waveshare\\watch};
+\node[box] (phone) at (0,0.5) {Phone /\\browser};
+\node[box] (rover) at (0,-1.1) {ESP32 rover};
+\draw[arr] (c1) -- node[above]{USB} (laptop);
+\draw[arr] (laptop) -- node[right]{pose, map (T3, T4)} (pi);
+\draw[arr] (pi) -- node[above]{A4} node[below]{T5} (watch);
+\draw[arr] (pi) -- node[above]{A2} (phone);
+\draw[arr] (phone) -- node[right]{A1 (T1)} (rover);
+\end{tikzpicture}}
+\caption{System blocks on the Pi hotspot. Labels T1 to T5 show which link or block each threshold tests; T2 is measured inside the Pi block. A1, A2 and A4 are interfaces from the proposal context diagram \cite{proposal}.}
+\label{fig:block}
+\end{figure}
+
+\textbf{Gas sensing.} A BME680 \cite{bme680} on the Pi's I\textsuperscript{2}C bus (address 0x77) reports temperature, humidity, pressure and a gas resistance $R$ every \SI{10}{s}. The BME680 responds broadly to volatile compounds; it does not name a gas. The Pi program \texttt{gate2\_pi.py} computes a relative gas index $G = 100 \times R_0 / R$, where $R_0$ is the clean-air baseline, so a drop in resistance raises $G$. It flags an anomaly at $G \ge 125$. In parallel, an Edge Impulse \cite{edgeimpulse} Gaussian-mixture anomaly model, built by the author on gas-resistance features over a \SI{60}{s} window, gives an anomaly score with a provisional threshold of 3.
+
+\textbf{Mapping and tagging.} The C1 \cite{c1} feeds RF2O laser odometry \cite{rf2o} and SLAM Toolbox \cite{slamtoolbox} under ROS~2 Jazzy \cite{ros2} on the laptop. A bridge sends the current pose to the Pi, which attaches it to each saved point and each automatic anomaly. When the survey ends, the laptop copies the saved map to the Pi, which draws the points on it.
+
+\textbf{Watch.} The watch joins \texttt{RoverAP} at \texttt{10.42.0.6}. The Pi shrinks the survey map to $320 \times 250$ pixels and sends it by HTTP when the operator presses \emph{Send to watch}.
+
+\textbf{Camera and dashboard.} The Pi also streams its OV5647 camera as hardware MJPEG on port 8000 and serves a one-screen dashboard at \texttt{/dash} with the survey buttons, live video, survey map and sensor tiles. Two system services start the camera and survey program at boot.
+
+\textbf{Rover.} An ESP32 drives two N20 motors from phone commands over its own Wi-Fi page and stops the motors after \SI{400}{ms} without a command.
+
+\textbf{Budgets and interfaces.} No interface control document (ICD) was frozen at Gate~1 \cite{gate1}, so the context-diagram labels A1 to A4 serve as interface IDs. Power, mass and Pi load were not measured. Running SLAM on the laptop keeps it off the Pi, which has \SI{512}{MB} of RAM.
+
+% ---------------------------------------------------------------- Method
+\section{Method and Setup}\label{sec:method}
+
+All tests ran on December 10 and 11, 2026 (Toronto time) in the author's home, with the code at commit \texttt{2c95f28} \cite{repo}. Table~\ref{tab:setup} lists the instruments. The author built and ran every test; ROS~2, RF2O, SLAM Toolbox, the C1 driver and Edge Impulse are third-party tools used without change.
+
+\begin{table}[t]
+\caption{Instruments and settings: each threshold was measured with its own instrument}
+\label{tab:setup}
+\centering\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.10\columnwidth}>{\raggedright\arraybackslash}p{0.82\columnwidth}@{}}
+\toprule
+Test & Instrument and setting \\
+\midrule
+T1 & Phone over ESP32 Wi-Fi; distance by tape (inches) \\
+T2 & BME680 on Pi, one reading per \SI{10}{s}; $G = 100 R_0/R$; model threshold 3 \\
+T3 & Pi survey page; pose from laptop SLAM; 0.5~m display circles \\
+T4 & RPLIDAR C1, \SI{0.05}{m}/pixel map; Husky tape, smallest mark 1/8~in (\SI{0.32}{cm}) \\
+T5 & Pi \emph{Send to watch}; stopwatch filmed beside the watch, read frame by frame \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{T1, remote drive.} The author stood outside the room, drove the rover from a phone at maximum speed and measured the distance travelled (258~in). One run was recorded on video.
+
+\textbf{T2 and T3, gas anomaly and located records.} The independent variable was the air at the sensor (clean room air or a held gas stimulus); the dependent variables were $G$ and the model score. Temperature and humidity were left at the room's normal values (about \SI{26}{\celsius} and 39 to 42\,\% RH), and the Pi ran from a USB power bank on the rover. Each survey followed the same steps. We pressed \emph{Set baseline}, which takes the mean of the last 10 readings in clean room air, then \emph{Start survey}. We carried the C1 by hand beside the rover-mounted BME680 and stopped at chosen spots to press \emph{Save point}. At another spot we held a gas stimulus near the sensor, and the Pi saved an anomaly automatically when $G \ge 125$. We then pressed \emph{Finish survey}. Three sessions on December 11 gave data: a first try in which the pose had not yet reached the Pi, the located survey of Fig.~\ref{fig:survey}, and a shorter run photographed on the watch. The stimulus substance was not recorded for these sessions; an earlier bench test used isopropyl alcohol \cite{repo}. A point or anomaly is located only if the Pi has received a recent pose from the laptop; otherwise it is saved as UNLOCATED. The Pi page lists each event with its time, temperature, humidity, resistance, $G$ and model score, and we recorded the results from screenshots of that page and of the survey map. Before session~2 we restarted the laptop mapping so that the pose reached the Pi.
+
+\textbf{T4, walls.} On December 10 we walked the C1 slowly around a room of about \SI{4.5}{m} $\times$ \SI{3}{m}, held overhead at about \SI{1.8}{m}, with the laptop on battery. We saved the map, clicked the inside edges of opposite walls in an offline measuring page, and compared each distance with the tape (inch readings converted to centimetres). We did this in five runs, 17 distances in total, and saved each run as a CSV file with the click positions in map pixels.
+
+\textbf{T5, watch delivery.} After a five-point survey we pressed \emph{Send to watch} seven times and timed two of the sends from a video of the watch beside a stopwatch. The time runs from the press on the stopwatch to the first frame showing the new map. Before this test the watch could not join the hotspot (Wi-Fi reason code 2) until protected management frames were turned off on the Pi \cite{repo}.
+
+\textbf{Computation.} For $n$ values $x_i$ we report the mean $\bar{x} = \frac{1}{n}\sum x_i$ and sample spread $s = \sqrt{\sum (x_i - \bar{x})^2/(n-1)}$. For an ``at least'' threshold the margin is $m = (x - x_\mathrm{thr})/x_\mathrm{thr} \times 100\,\%$; for an ``at most'' threshold it is $(x_\mathrm{thr} - x)/x_\mathrm{thr} \times 100\,\%$. Each margin is given from the mean and from the worst value, computed with the course script \texttt{stats.py}.
+
+% ---------------------------------------------------------------- Results
+\section{Results}\label{sec:results}
+
+Table~\ref{tab:gas} lists every gas record from the three sessions; none was dropped. It shows that all five anomaly events reached $G \ge 125$ and all four clean-air readings stayed below 125.
+
+\begin{table}[t]
+\caption{Every gas record: all five anomaly events are above $G = 125$ and all clean-air readings are below it}
+\label{tab:gas}
+\centering\scriptsize
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ & Model score \\
+\midrule
+1 (unlocated) & live, clean air & 26.1 & 40 & 92.5 & 1.07 \\
+1 (unlocated) & A1 & 26.0 & 40 & \textbf{275.5} & 518.9 \\
+1 (unlocated) & A2 & 26.0 & 40 & \textbf{151.2} & 57.3 \\
+1 (unlocated) & A3 & 26.1 & 39 & \textbf{135.9} & 46.6 \\
+2 (located) & P2 & 26.2 & 42 & 95 & not shown \\
+2 (located) & P3 & 26.2 & 42 & 94 & not shown \\
+2 (located) & A1 & 26.2 & 42 & \textbf{152} & not shown \\
+3 (located) & P1 & 26.1 & 39 & 86 & not shown \\
+3 (located) & A1 & 26.1 & 39 & \textbf{239} & not shown \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{T2.} The five anomaly values gave $\bar{G} = \num{190.7 \pm 62.4}$, a 52.6\,\% margin above the 125 flag. The weakest event, A3 at 135.9, has a margin of 8.7\,\%. The four clean-air values gave $\bar{G} = \num{91.9 \pm 4.0}$; the highest, 95, is 24\,\% below the flag. In session~1 the model score was 1.07 in clean air and 46.6 to 518.9 for the three events, all above its threshold of 3. Model scores were not shown on the session~2 and 3 maps. Fig.~\ref{fig:gas} plots every record against the flag line. The highest clean-air value and the weakest event are separated by 40.9 index points. \emph{Verdict: pass.}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.4cm,
+  ylabel={Relative gas index $G$}, xlabel={Record (session 1 \textbar{} session 2 \textbar{} session 3)},
+  ymin=50, ymax=400, xmin=0.4, xmax=9.6,
+  xtick={1,...,9}, xticklabels={live,A1,A2,A3,P2,P3,A1,P1,A1},
+  x tick label style={font=\scriptsize},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  grid=major, grid style={black!12},
+  legend columns=3, legend style={font=\scriptsize, at={(0.5,0.97)}, anchor=north}]
+\addplot[only marks, mark=o, mark size=2pt] coordinates {(1,92.5) (5,95) (6,94) (8,86)};
+\addlegendentry{clean air}
+\addplot[only marks, mark=*, mark size=2pt] coordinates {(2,275.5) (3,151.2) (4,135.9) (7,152) (9,239)};
+\addlegendentry{anomaly event}
+\addplot[thick, dashed, domain=0.4:9.6] {125};
+\addlegendentry{flag, $G = 125$}
+\draw[black!40] (axis cs:4.5,50) -- (axis cs:4.5,400);
+\draw[black!40] (axis cs:7.5,50) -- (axis cs:7.5,400);
+\end{axis}
+\end{tikzpicture}
+\caption{Every gas record against the T2 flag line: all five anomaly events lie above $G = 125$ and all four clean-air readings lie below it.}
+\label{fig:gas}
+\end{figure}
+
+\textbf{T3.} Session~2 saved four located records (P1 to P3 and A1), each with temperature, humidity and relative gas, against a threshold of three. Fig.~\ref{fig:survey} shows them on the map; P1 is drawn but missing from the printed legend. The session~1 events were saved as UNLOCATED because the pose had not reached the Pi. \emph{Verdict: pass.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\columnwidth]{figures/survey-map.jpg}
+\caption{Session~2 survey map: three saved points and the anomaly A1 ($G = 152$, red) are located on the LiDAR map. The doubled wall outlines come from SLAM drift while walking.}
+\label{fig:survey}
+\end{figure}
+
+\textbf{T4.} All 17 wall distances were within $\pm$\SI{10}{cm}. The worst error per run was 4.3, 6.9, 6.2, 6.5 and \SI{6.3}{cm}, so $\bar{w} = \SI{6.0 \pm 1.0}{cm}$, a 40\,\% margin from the mean and 31\,\% on the worst run. Fig.~\ref{fig:errors} plots every error; all are positive (\SI{+1.3}{cm} to \SI{+6.9}{cm}). Five of five runs passed, against four required. \emph{Verdict: conditional pass} (see Section~\ref{sec:limits}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=4.2cm,
+  xlabel={Mapping run}, ylabel={Wall error $e$ (cm)},
+  xmin=0.5, xmax=5.5, ymin=-12, ymax=12, xtick={1,2,3,4,5},
+  ytick={-10,-5,0,5,10}, grid=major, grid style={black!12},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.98,0.04)}, anchor=south east}]
+\addplot[only marks, mark=*, mark size=1.6pt] coordinates {
+ (0.9,3.0) (1.0,1.3) (1.1,4.3) (1.2,2.3)
+ (1.8,5.9) (1.9,4.7) (2.0,2.3) (2.1,4.9) (2.2,6.9)
+ (2.85,6.0) (2.95,4.0) (3.05,6.2) (3.15,4.9)
+ (3.95,6.2) (4.05,6.5)
+ (4.95,6.3) (5.05,6.2)};
+\addlegendentry{measured $e$}
+\addplot[thick, dashed, domain=0.5:5.5] {10};
+\addlegendentry{$\pm$10 cm limit}
+\addplot[thick, dashed, domain=0.5:5.5, forget plot] {-10};
+\addplot[thin, domain=0.5:5.5, forget plot] {0};
+\end{axis}
+\end{tikzpicture}
+\caption{All 17 wall errors lie inside the $\pm$10~cm band of T4, and all are positive (map larger than tape). Points within a run are offset for legibility.}
+\label{fig:errors}
+\end{figure}
+
+\textbf{T1.} The rover travelled \SI{6.55}{m} (258~in) from phone commands with the operator outside the room, 228\,\% above the \SI{2}{m} threshold. REQ-RS-01 is a demonstration requirement, passed by one completed path \cite{proposal}. \emph{Verdict: pass.}
+
+\textbf{T5.} All seven sends returned HTTP 200. The two timed sends took about \SI{1.1}{s} and \SI{1.0}{s} ($\pm$\SI{0.1}{s} from the video), a 78\,\% margin on the slower send. A close-up from session~3 shows the map with ``P1: 26.1\,\si{\celsius}, 39\,\%, G~86'' and ``A1: 26.1\,\si{\celsius}, 39\,\%, G~239~!'' in red. \emph{Verdict: pass.}
+
+% ---------------------------------------------------------------- Discussion
+\section{Discussion}\label{sec:disc}
+
+\textbf{Prediction versus measurement.} The REQ-RS-04 simulation predicted only the rule: 124 is not flagged and 125 is \cite{repo}. No value of $G$ was predicted for a stimulus. The measured gap was wide in session~1 (clean air 92.5, events 135.9 to 275.5), but the weakest event cleared the flag by only 10.9 index points. The three session~1 events fall within \SI{90}{s} (13:29:36 to 13:31:06 UTC) and probably record one exposure fading, so they are not independent exposures.
+
+\textbf{Least-trusted input.} The model is the input we trust least. Its training data sat near 37~k$\Omega$, while this sensor read about 7 to 19~k$\Omega$ in our tests, and its threshold of 3 came from synthetic data \cite{bringup}. It scored 17.5 during sensor warm-up, which would be a false alarm. For that reason the map flag uses the 125\,\% index rule, and the model score is reported beside it. The baseline is the next weakest input. It depends on clean air at the moment it is set, and the two baselines recorded on December 11 differed (14\,979~$\Omega$ and 18\,570~$\Omega$).
+
+\textbf{What ``identify'' can mean here.} The BME680 gives one resistance value. Any gas that lowers it raises $G$ in the same way, so the system can show where the air changed but not which gas changed it. Identifying specific gas profiles would need several heater steps, as on the BME688, or several sensors, plus a classifier trained on labelled gases.
+
+\textbf{Mapping.} All wall errors were positive, with a mean of \SI{+4.8}{cm}. Random click error would scatter around zero, so this is a bias; a range offset or the way wall cells are drawn could cause it, and it remains unexplained. A reading's position also depends on the 0.5~m display circle and on where the sensor sat relative to the C1.
+
+\textbf{Effect on the plan.} The chain from sensor to watch works with the tower on the rover. Mounting the C1 on the rover as well will add vibration and sharper turns for SLAM.
+
+% ---------------------------------------------------------------- Limits
+\section{Limits and Risks}\label{sec:limits}
+
+\textbf{No gas identification.} No test identified a gas, and none was designed to. The result supports relative anomaly mapping only, which is the proposal's scope. The system is not a safety detector.
+
+\textbf{Vehicle partly integrated.} The rover carried the sensor tower and was driven remotely during the surveys (author's report; no driven-survey video is in the repository). The C1 LiDAR was carried by hand in every survey, so its pose came from a person walking, not from the vehicle. The measured \SI{6.55}{m} drive (T1) was a separate run.
+
+\textbf{Small gas sample.} There were three sessions, in one room, with one sensor, at about \SI{26}{\celsius}. The stimulus and its distance from the sensor were not recorded, so the response cannot be tied to a concentration. Humidity was not varied, although the R2 test plan asks for two levels.
+
+\textbf{Mapping runs.} All five T4 CSV files name the same saved map, and runs 3 to 5 were saved about \SI{41}{s} apart. The repository records five measurement passes on one map. Wall-to-wall distances test scale and shape; absolute position was not tested.
+
+\textbf{Remaining risks.} R1 maps to FMEA rows F1 and F2; R2 maps to F10 and F11 (estimated RPN 180 and 252); controller load R4 maps to F3 \cite{fmea}. Pi CPU and RAM were not measured with everything running.
+
+\textbf{Next measurements.} Mount the C1 on the rover. Record the stimulus and its distance. Repeat T2 at two humidity levels with at least five independent exposures, and retrain the model on this sensor's data. Repeat T4 with five separately saved maps.
+
+% ---------------------------------------------------------------- Conclusion
+\section{Conclusion and Recommendation}\label{sec:conclusion}
+
+\textbf{Verdict.} The PoC is a \textbf{conditional pass} for detecting and mapping relative gas anomalies. Every flagged event reached $G \ge 125$ (weakest 135.9, 8.7\,\% margin) while clean air stayed at or below 95, the anomaly was placed on a map whose walls were within \SI{6.9}{cm}, and the watch showed it in about \SI{1}{s}. Identifying specific gases is \textbf{not supported} by this evidence and is outside the proposal's scope.
+
+\textbf{Gate 2 outcome.} We recommend \textbf{integrate with conditions}. Table~\ref{tab:status} lists each requirement.
+
+\begin{table}[t]
+\caption{Requirement status: seven of ten pass or conditionally pass; three are planned for Project II (author's assessment)}
+\label{tab:status}
+\centering\scriptsize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.56\columnwidth}l@{}}
+\toprule
+ID & Evidence (date) & Status \\
+\midrule
+RS-01 & 6.55 m driven from outside room (Dec 10) & pass \\
+RS-02 & 0.10--0.19 s delay, 6 photos, laptop viewer (Dec 11) & pass \\
+RS-03 & 4 located records, T/RH/gas (Dec 11) & pass \\
+RS-04 & 5 events $G \ge 125$, clean air $\le 95$ (Dec 11) & pass \\
+RS-05 & 17 distances within 6.9 cm; one saved map (Dec 10) & cond. pass \\
+RS-06 & 2 timed sends, about 1.0 and 1.1 s (Dec 11) & pass \\
+RS-07 & Cost $\le$ CAD 700 & Project II \\
+RS-08 & One-command clean build & Project II \\
+RS-09 & Watch shows map, summary, red A1 (Dec 11) & pass \\
+RS-10 & Custom PCB & Project II \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conditions} (owner J.~J.~Amaro). By the end of the Project~II subsystem-testing phase \cite{gate1}: (C1)~run one survey with the C1 also on the rover; (C2)~repeat T2 with five independent, recorded stimulus exposures at two humidity levels, and retrain the model; (C3)~repeat T4 with five separately saved maps and eight wall points each. Exact Project~II dates were not set at Gate~1.
+
+\textbf{Schedule.} Counting tasks as units, the Gate~1 plan of November 20 \cite{gate1} scheduled four tasks before Gate~2 (gas bench check, logging workflow, tagged readings, start of the tape comparison), so $PV = 4$. All four were completed, and three Project~II tasks were finished early (REQ-RS-01 path, REQ-RS-02 latency, watch delivery), so $EV = 7$ and $SV = EV - PV = +3$ tasks \cite{schedule}. The gas and tape tests finished on December 10 and 11, after the planned November 27 and December 4 sessions.
+
+\textbf{Scope.} The result does not change the scope. ``Identify'' in the PoC question means locating a relative air change.
+
+\textbf{AI use.} Claude \cite{claude} and ChatGPT/Codex \cite{chatgpt} wrote code and scripts (Pi survey program, dashboard, watch sketch, launcher), helped with troubleshooting and helped organize the repository (Claude Opus 5.5 and GPT-6.1 Sol). One prompt used for the rover code was ``for now make me a code that i can control the robot via wifi through my phone and i can see the value of each sensor.'' Claude also drafted this paper; the code was checked on the hardware and every number against the evidence files \cite{repo}. The structure follows the course tutorial \cite{salik}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
