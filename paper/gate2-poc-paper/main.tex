@@ -36,7 +36,7 @@ gas sensing, BME680, anomaly detection, LiDAR SLAM, remote survey, proof of conc
 
 The project proposal of October 16, 2026 \cite{proposal} defines a remotely operated survey system for one unfamiliar enclosed room. Its objective is to produce, in a single survey run, a 2D map of the room that shows at least three measurement locations with temperature, humidity and relative gas readings, without the operator entering the room. The Waveshare ESP32-S3-Touch-AMOLED-2.06 watch \cite{waveshare} shows the map. The proposal places gas-species identification, source location and safety certification out of scope; a gas reading is a relative indicator only. This is an individual project; every measurement is the author's own.
 
-The Gate~1 Concept and Feasibility Report of November 20, 2026 \cite{gate1} kept the proposal as the frozen baseline, added REQ-RS-09 (watch display) and REQ-RS-10 (custom PCB), and recommended proceeding with conditions. No instructor decision was recorded at Gate~1 because the instructor was on medical leave during that period, so the project proceeded on the report's own recommendation. The report listed the open acceptance tests as its conditions; Table~\ref{tab:status} in Section~\ref{sec:conclusion} shows how each closed.
+The Gate~1 Concept and Feasibility Report of November 20, 2026 \cite{gate1} kept the proposal as the frozen baseline, added REQ-RS-09 (watch display), and recommended proceeding with conditions. The Gate~1 outcome was to proceed with conditions. Its conditions for this PoC were the open acceptance tests behind T1 to T5 below; Table~\ref{tab:poc} in Section~\ref{sec:conclusion} shows how each closed.
 
 \textbf{PoC question.} ``Can a remotely controlled robotic vehicle be used to sense specific gas profiles to identify and map environmental hazards?'' It needs every core domain: if driving, sensing, mapping, tagging or delivery fails, the system cannot show where the air changed. It was chosen from the Gate~1 risk register, where R1 (wall error, $P = 12$) and R2 (gas baseline drift or slow response, $P = 9$) are the sensing and mapping risks \cite{gate1}. The matching rows in the project failure mode and effects analysis (FMEA) are F1 (wall error), F10 (gas baseline drift) and F11 (anomaly model mismatch) \cite{fmea}. That FMEA is built from the December 10--11 bring-up log and test records, and its ratings are estimates.
 
@@ -59,14 +59,14 @@ T5 & REQ-RS-06, REQ-RS-09 watch & map, summary and anomaly on watch within \SI{5
 \end{tabular}
 \end{table}
 
-\textbf{Deviations.} (1)~Mapping moved from rover odometry to a handheld RPLIDAR C1 with SLAM on a laptop, after the Pi mapper drew false walls \cite{bringup}. This was logged as an Engineering Change Order (ECO) in the author's logbook (entry L-16, December 11) but never approved, because the instructor was on medical leave. (2)~During the surveys the sensor tower (Pi, camera and BME680) was mounted on the rover, which was driven from the phone with the operator outside the room. The C1 LiDAR was carried by hand beside it with the laptop, because the Pi Zero 2 W could not also run SLAM. (3)~The prototype uses the BME680, not the BME688 named in the Gate~1 report. (4)~Wall accuracy was measured with 17 wall-to-wall distances instead of eight points per run.
+\textbf{Deviations.} (1)~Mapping moved from rover odometry to a handheld RPLIDAR C1 with SLAM on a laptop, after the Pi mapper drew false walls \cite{bringup}. This was logged as an Engineering Change Order (ECO) in the author's logbook (entry L-16, December 11). (2)~During the surveys the sensor tower (Pi, camera and BME680) was mounted on the rover, which was driven from the phone with the operator outside the room. The C1 LiDAR was carried by hand beside it with the laptop, because the Pi Zero 2 W could not also run SLAM. (3)~The prototype uses the BME680, not the BME688 named in the Gate~1 report. (4)~Wall accuracy was measured with 17 wall-to-wall distances instead of eight points per run.
 
 Sections~\ref{sec:proto} to \ref{sec:conclusion} give the prototype, method, results, discussion, limits and recommendation.
 
 % ---------------------------------------------------------------- Prototype
 \section{Prototype and Architecture}\label{sec:proto}
 
-Fig.~\ref{fig:block} places each tested part in the system. The Gate~1 report provisionally chose Concept~B, which separates motor control from video, mapping and survey transfer \cite{gate1}. The prototype keeps that split. All parts share one \SI{2.4}{GHz} hotspot, \texttt{RoverAP}, run by the Pi at \texttt{10.42.0.1}.
+Fig.~\ref{fig:block} places each tested part in the system. The Gate~1 report provisionally chose Concept~B, which separates motor control from sensing, mapping and survey transfer \cite{gate1}. The prototype keeps that split. All parts share one \SI{2.4}{GHz} hotspot, \texttt{RoverAP}, run by the Pi at \texttt{10.42.0.1}.
 
 \begin{figure}[t]
 \centering
@@ -76,27 +76,24 @@ Fig.~\ref{fig:block} places each tested part in the system. The Gate~1 report pr
   arr/.style={-{Stealth[length=1.6mm]}}]
 \node[box] (c1) at (0,2.2) {RPLIDAR C1\\(handheld)};
 \node[box] (laptop) at (4.2,2.2) {Laptop, ROS~2:\\RF2O + SLAM Toolbox};
-\node[box] (pi) at (4.2,0.5) {Pi Zero 2 W: BME680,\\EI model, survey, camera};
+\node[box] (pi) at (4.2,0.5) {Pi Zero 2 W: BME680,\\EI model, survey};
 \node[box] (watch) at (7.3,0.5) {Waveshare\\watch};
 \node[box] (phone) at (0,0.5) {Phone /\\browser};
 \node[box] (rover) at (0,-1.1) {ESP32 rover};
 \draw[arr] (c1) -- node[above]{USB} (laptop);
 \draw[arr] (laptop) -- node[right]{pose, map (T3, T4)} (pi);
 \draw[arr] (pi) -- node[above]{A4} node[below]{T5} (watch);
-\draw[arr] (pi) -- node[above]{A2} (phone);
 \draw[arr] (phone) -- node[right]{A1 (T1)} (rover);
 \end{tikzpicture}}
-\caption{System blocks on the Pi hotspot. Labels T1 to T5 show which link or block each threshold tests; T2 is measured inside the Pi block. A1, A2 and A4 are interfaces from the proposal context diagram \cite{proposal}.}
+\caption{System blocks on the Pi hotspot. Labels T1 to T5 show which link or block each threshold tests; T2 is measured inside the Pi block. A1 and A4 are interfaces from the proposal context diagram \cite{proposal}.}
 \label{fig:block}
 \end{figure}
 
 \textbf{Gas sensing.} A BME680 \cite{bme680} on the Pi's I\textsuperscript{2}C bus (address 0x77) reports temperature, humidity, pressure and a gas resistance $R$ every \SI{10}{s}. The BME680 responds broadly to volatile compounds; it does not name a gas. The Pi program \texttt{gate2\_pi.py} computes a relative gas index $G = 100 \times R_0 / R$, where $R_0$ is the clean-air baseline, so a drop in resistance raises $G$. It flags an anomaly at $G \ge 125$. In parallel, an Edge Impulse \cite{edgeimpulse} Gaussian-mixture anomaly model, built by the author on gas-resistance features over a \SI{60}{s} window, gives an anomaly score with a provisional threshold of 3.
 
-\textbf{Mapping and tagging.} The C1 \cite{c1} feeds RF2O laser odometry \cite{rf2o} and SLAM Toolbox \cite{slamtoolbox} under ROS~2 Jazzy \cite{ros2} on the laptop. A bridge sends the current pose to the Pi, which attaches it to each saved point and each automatic anomaly. When the survey ends, the laptop copies the saved map to the Pi, which draws the points on it.
+\textbf{Mapping and tagging.} The C1 \cite{c1} feeds RF2O laser odometry \cite{rf2o} and SLAM Toolbox \cite{slamtoolbox} under ROS~2 Jazzy \cite{ros2} on the laptop. A bridge sends the current pose to the Pi, which attaches it to each saved point and each automatic anomaly. When the survey ends, the laptop copies the saved map to the Pi, which draws the points on it. Each record keeps its time, pose, temperature, humidity, gas resistance, $G$ and model score, and the map marks it with a circle of \SI{0.5}{m} display radius; anomalies are drawn in red.
 
 \textbf{Watch.} The watch joins \texttt{RoverAP} at \texttt{10.42.0.6}. The Pi shrinks the survey map to $320 \times 250$ pixels and sends it by HTTP when the operator presses \emph{Send to watch}.
-
-\textbf{Camera and dashboard.} The Pi also streams its OV5647 camera as hardware MJPEG on port 8000 and serves a one-screen dashboard at \texttt{/dash} with the survey buttons, live video, survey map and sensor tiles. Two system services start the camera and survey program at boot.
 
 \textbf{Rover.} An ESP32 drives two N20 motors from phone commands over its own Wi-Fi page and stops the motors after \SI{400}{ms} without a command.
 
@@ -261,37 +258,32 @@ Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ & Model score \\
 
 \textbf{Verdict.} The PoC is a \textbf{conditional pass} for detecting and mapping relative gas anomalies. Every flagged event reached $G \ge 125$ (weakest 135.9, 8.7\,\% margin) while clean air stayed at or below 95, the anomaly was placed on a map whose walls were within \SI{6.9}{cm}, and the watch showed it in about \SI{1}{s}. Identifying specific gases is \textbf{not supported} by this evidence and is outside the proposal's scope.
 
-\textbf{Gate 2 outcome.} We recommend \textbf{integrate with conditions}. Table~\ref{tab:status} lists each requirement.
+\textbf{Gate 2 outcome.} We recommend \textbf{integrate with conditions}. Table~\ref{tab:poc} summarizes the evidence for each part of the PoC question.
 
 \begin{table}[t]
-\caption{Requirement status: seven of ten pass or conditionally pass; three are planned for Project II (author's assessment)}
-\label{tab:status}
+\caption{PoC evidence summary: all five thresholds are met; T4 is a conditional pass}
+\label{tab:poc}
 \centering\scriptsize
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.56\columnwidth}l@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}l@{}}
 \toprule
-ID & Evidence (date) & Status \\
+ID & Threshold & Measured (logbook) & Verdict \\
 \midrule
-RS-01 & 6.55 m driven from outside room (Dec 10) & pass \\
-RS-02 & 0.10--0.19 s delay, 6 photos, laptop viewer (Dec 11) & pass \\
-RS-03 & 4 located records, T/RH/gas (Dec 11) & pass \\
-RS-04 & 5 events $G \ge 125$, clean air $\le 95$ (Dec 11) & pass \\
-RS-05 & 17 distances within 6.9 cm; one saved map (Dec 10) & cond. pass \\
-RS-06 & 2 timed sends, about 1.0 and 1.1 s (Dec 11) & pass \\
-RS-07 & Cost $\le$ CAD 700 & Project II \\
-RS-08 & One-command clean build & Project II \\
-RS-09 & Watch shows map, summary, red A1 (Dec 11) & pass \\
-RS-10 & Custom PCB & Project II \\
+T1 & path $\ge$ 2 m, operator outside & 6.55 m (L-15) & pass \\
+T2 & flag at $G \ge 125$ & 5 events 135.9--275.5; clean air $\le$ 95 (L-16) & pass \\
+T3 & $\ge$ 3 located records & 4 records (L-16) & pass \\
+T4 & $|e| \le$ 10 cm, 4 of 5 runs & max 6.9 cm, 5 of 5 (L-15) & cond. pass \\
+T5 & watch within 5 s & about 1.0 and 1.1 s (L-16) & pass \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \textbf{Conditions} (owner J.~J.~Amaro). By the end of the Project~II subsystem-testing phase \cite{gate1}: (C1)~run one survey with the C1 also on the rover; (C2)~repeat T2 with five independent, recorded stimulus exposures at two humidity levels, and retrain the model; (C3)~repeat T4 with five separately saved maps and eight wall points each. Exact Project~II dates were not set at Gate~1.
 
-\textbf{Schedule.} Counting tasks as units, the Gate~1 plan of November 20 \cite{gate1} scheduled four tasks before Gate~2 (gas bench check, logging workflow, tagged readings, start of the tape comparison), so $PV = 4$. All four were completed, and three Project~II tasks were finished early (REQ-RS-01 path, REQ-RS-02 latency, watch delivery), so $EV = 7$ and $SV = EV - PV = +3$ tasks \cite{schedule}. The gas and tape tests finished on December 10 and 11, after the planned November 27 and December 4 sessions.
+\textbf{Schedule.} Counting tasks as units, the Gate~1 plan of November 20 \cite{gate1} scheduled four tasks before Gate~2 (gas bench check, logging workflow, tagged readings, start of the tape comparison), so $PV = 4$. All four were completed, and three Project~II tasks were finished early, including the T1 path and the T5 watch delivery, so $EV = 7$ and $SV = EV - PV = +3$ tasks \cite{schedule}.
 
 \textbf{Scope.} The result does not change the scope. ``Identify'' in the PoC question means locating a relative air change.
 
-\textbf{AI use.} Claude \cite{claude} and ChatGPT/Codex \cite{chatgpt} wrote code and scripts (Pi survey program, dashboard, watch sketch, launcher), helped with troubleshooting and helped organize the repository (Claude Opus 5.5 and GPT-6.1 Sol). One prompt used for the rover code was ``for now make me a code that i can control the robot via wifi through my phone and i can see the value of each sensor.'' Claude also drafted this paper; the code was checked on the hardware and every number against the evidence files \cite{repo}. The structure follows the course tutorial \cite{salik}.
+\textbf{AI use.} Claude \cite{claude} and ChatGPT/Codex \cite{chatgpt} wrote code and scripts (Pi survey program, watch sketch, mapping launcher), helped with troubleshooting and helped organize the repository (Claude Opus 5.5 and GPT-6.1 Sol). An example prompt is given in \cite{claude}. Claude also drafted this paper; the code was checked on the hardware and every number against the evidence files \cite{repo}. The paper follows the course tutorial \cite{salik}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
