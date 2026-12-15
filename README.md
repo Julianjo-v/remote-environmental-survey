@@ -69,6 +69,25 @@ These tests do not prove rover connection, survey-summary transfer, map display,
 anomaly indication, five-second delivery, simultaneous video traffic, or a
 clean one-command build of the full integrated system.
 
+## Schedule tracking at Gate 2
+
+I track progress against the tentative November 20 plan recorded in logbook
+entry L-12: gas bench checks on November 27, and tagged readings, anomaly
+checks and the start of the mapping comparison on December 4. The saved
+[mapping comparison](evidence/req-rs-05-lidar-mapping/2026-12-10/)
+is dated December 10; [located gas readings and anomaly checks](evidence/req-rs-03-relative-gas/2026-12-11/),
+[watch delivery](evidence/req-rs-06-watch-transfer/2026-12-11/) and the
+[combined prototype](evidence/prototype-all-together/2026-12-11/) are dated December 11.
+These tests took place after the tentative sessions.
+
+No contemporaneous earned-value (EV) or planned-value (PV) baseline was
+recorded in the logbook or memory. The [December 15 schedule note](paper/gate2-poc-paper/SCHEDULE_VARIANCE.md)
+provides a retrospective, equally weighted task-count estimate: **PV = 4,
+EV = 7, SV = EV - PV = +3 tasks**. It counts four planned tasks and three
+Project II tasks completed early. This measures completed task scope at
+Gate 2; it is not a day-based delay or a formal cost/hour-weighted earned-value
+baseline, and does not mean every milestone finished ahead of its planned date.
+
 ## Open work
 
 - Select and justify the rover controller architecture.
