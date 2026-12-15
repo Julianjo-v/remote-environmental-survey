@@ -1,6 +1,8 @@
 # Prototype: everything working together (2026-12-11)
 
-This is the first time the whole survey system ran at the same time, without the mobile robot:
+This is the first time the whole survey system ran at the same time. The sensor tower (Pi Zero 2 W,
+camera and BME680) was mounted on the rover, which I drove from my phone. The RPLIDAR C1 was
+handheld with the laptop, because the Pi Zero 2 W could not also run SLAM:
 **FPV camera + gas sensor/AI + LiDAR map + watch.** Everything goes through the Pi hotspot.
 
 **Status:** I ran it once on 2026-12-11 and it worked: live camera, BME680 readings, AI model

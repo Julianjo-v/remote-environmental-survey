@@ -143,7 +143,9 @@ The following should not be assumed without a new decision and supporting tests:
   survey; Finish copies the map to the Pi). At 12:12 I confirmed all of it works
   on the hardware (reboot autostart, /dash, survey sync). Pi and laptop source now in
   `evidence/prototype-all-together/2026-12-11/`.
-- 2026-12-11 — First all-together prototype run (no mobile robot): Pi FPV
+- 2026-12-11 — First all-together prototype run (sensor tower with Pi, camera and
+  BME680 mounted on the rover and driven from the phone; C1 LiDAR handheld because the
+  Pi Zero 2 W could not also run SLAM): Pi FPV
   camera + BME680/AI survey page, laptop C1 LiDAR map sending position, and the
   watch on `RoverAP`, shown on one laptop page (`ROVER_DASHBOARD.html`). Problem:
   the laptop launcher checked only once for the Pi, so the first survey got no

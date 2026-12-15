@@ -26,7 +26,8 @@ send-to-watch steps with their referenced screenshots (25 images as of
 2026-12-11). It is a development record; its open checks remain listed in the log.
 
 My [all-together prototype](prototype-all-together/2026-12-11/README.md) is the
-first run of the whole survey system at once without the mobile robot (FPV camera,
+first run of the whole survey system at once, with the sensor tower (Pi, camera,
+BME680) on the remotely driven rover and the C1 LiDAR handheld (FPV camera,
 BME680 + AI model, laptop C1 LiDAR map, and watch over the Pi hotspot), with the
 run steps, launcher scripts, dashboard page and photos.
 
