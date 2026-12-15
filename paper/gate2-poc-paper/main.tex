@@ -36,7 +36,7 @@ gas sensing, BME680, anomaly detection, LiDAR SLAM, remote survey, proof of conc
 
 The project proposal of October 16, 2026 \cite{proposal} defines a remotely operated survey system for one unfamiliar enclosed room. Its objective is to produce, in a single survey run, a 2D map of the room that shows at least three measurement locations with temperature, humidity and relative gas readings, without the operator entering the room. The Waveshare ESP32-S3-Touch-AMOLED-2.06 watch \cite{waveshare} shows the map. The proposal places gas-species identification, source location and safety certification out of scope; a gas reading is a relative indicator only. This is an individual project; every measurement is the author's own.
 
-The Gate~1 Concept and Feasibility Report of November 20, 2026 \cite{gate1} kept the proposal as the frozen baseline, added REQ-RS-09 (watch display), and recommended proceeding with conditions. The Gate~1 outcome was to proceed with conditions. Its conditions for this PoC were the open acceptance tests behind T1 to T5 below; Table~\ref{tab:poc} in Section~\ref{sec:conclusion} shows how each closed.
+The Gate~1 Concept and Feasibility Report of November 20, 2026 \cite{gate1} kept the proposal as the frozen baseline, added REQ-RS-09 (watch display), and recommended proceeding with conditions. The Gate~1 report concluded with a proceed-with-conditions position \cite{gate1}. Its conditions for this PoC were the open acceptance tests behind T1 to T5 below; Table~\ref{tab:poc} in Section~\ref{sec:conclusion} shows how each closed.
 
 \textbf{PoC question.} ``Can a remotely controlled robotic vehicle be used to sense specific gas profiles to identify and map environmental hazards?'' It needs every core domain: if driving, sensing, mapping, tagging or delivery fails, the system cannot show where the air changed. It was chosen from the Gate~1 risk register, where R1 (wall error, $P = 12$) and R2 (gas baseline drift or slow response, $P = 9$) are the sensing and mapping risks \cite{gate1}. The matching rows in the project failure mode and effects analysis (FMEA) are F1 (wall error), F10 (gas baseline drift) and F11 (anomaly model mismatch) \cite{fmea}. That FMEA is built from the December 10--11 bring-up log and test records, and its ratings are estimates.
 
@@ -140,19 +140,19 @@ Results are recorded in the handwritten logbook, entries L-15 (December 10) and 
 \caption{Every gas record: all five anomaly events are above $G = 125$ and all clean-air readings are below it}
 \label{tab:gas}
 \centering\scriptsize
-\begin{tabular}{@{}llrrrl@{}}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ & Model score \\
+Session & Record & $T$ (\si{\celsius}) & RH (\%) & $G$ \\
 \midrule
-1 (unlocated) & live, clean air & 26.1 & 40 & 92.5 & 1.07 \\
-1 (unlocated) & A1 & 26.0 & 40 & \textbf{275.5} & 518.9 \\
-1 (unlocated) & A2 & 26.0 & 40 & \textbf{151.2} & 57.3 \\
-1 (unlocated) & A3 & 26.1 & 39 & \textbf{135.9} & 46.6 \\
-2 (located) & P2 & 26.2 & 42 & 95 & not shown \\
-2 (located) & P3 & 26.2 & 42 & 94 & not shown \\
-2 (located) & A1 & 26.2 & 42 & \textbf{152} & not shown \\
-3 (located) & P1 & 26.1 & 39 & 86 & not shown \\
-3 (located) & A1 & 26.1 & 39 & \textbf{239} & not shown \\
+1 (unlocated) & live, clean air & 26.1 & 40 & 92.5 \\
+1 (unlocated) & A1 & 26.0 & 40 & \textbf{275.5} \\
+1 (unlocated) & A2 & 26.0 & 40 & \textbf{151.2} \\
+1 (unlocated) & A3 & 26.1 & 39 & \textbf{135.9} \\
+2 (located) & P2 & 26.2 & 42 & 95 \\
+2 (located) & P3 & 26.2 & 42 & 94 \\
+2 (located) & A1 & 26.2 & 42 & \textbf{152} \\
+3 (located) & P1 & 26.1 & 39 & 86 \\
+3 (located) & A1 & 26.1 & 39 & \textbf{239} \\
 \bottomrule
 \end{tabular}
 \end{table}
